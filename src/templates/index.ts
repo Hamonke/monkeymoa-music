@@ -71,7 +71,7 @@ const trap: SongPlan = {
   key: 'Cm',
   tracks: [
     { name: '808 kit', instrument: 'kit-808', kind: 'drums', parts: [{ type: 'drums', start_bar: 1, bars: 8, pattern: { kick: 'x------x--x-----', clap: '--------X-------', hihat: 'xxxxxxxxxxxxx-x-', openhat: '-------------x--' } }] },
-    { name: '808 bass', instrument: 'sub-bass', parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: rep([['C2', 0, 1.5], ['C2', 1.75, 0.75], ['Eb2', 2.5, 1.5]] as [string, number, number][], 8).map(([p, s, d], i) => ({ pitch: p, start: Math.floor(i / 3) * 4 + s, duration: d })) }] },
+    { name: '808 bass', instrument: 'sub-bass', volume: 0.68, parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: rep([['C2', 0, 1.5], ['C2', 1.75, 0.75], ['Eb2', 2.5, 1.5]] as [string, number, number][], 8).map(([p, s, d], i) => ({ pitch: p, start: Math.floor(i / 3) * 4 + s, duration: d })) }] },
     { name: 'Bells', instrument: 'crystal-bells', volume: 0.55, reverb: 0.4, parts: [{ type: 'chords', start_bar: 1, chords: rep(progression(['i', 'bVI', 'bIII', 'bVII'], 'Cm'), 2), style: 'arpeggio', octave: 4, velocity: 0.5 }] },
   ],
   sections: [{ name: 'Hook', kind: 'chorus', start_bar: 1, length_bars: 8 }],

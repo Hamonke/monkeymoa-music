@@ -16,6 +16,7 @@ import { outputOf, sendsOf, soloOpen } from '../routing';
 import { attachMeter, detachMeter } from './meters';
 import { audibleSpans } from './clipEdit';
 import { clipBuffer, ensureClipBuffer, needsProcessing, onProcessed, pinProcessed, processingOf } from './processed';
+import { schedulerGuard, TONE_CLOCK_INTERVAL_SECONDS } from './schedulerGuard';
 
 interface TrackNode {
   presetId: string;
@@ -250,6 +251,7 @@ class AudioEngine {
         const at = Math.max(n.time, Tone.now(), (this.phraseLast.get(n.trackId) ?? 0) + 1e-3);
         this.phraseLast.set(n.trackId, at);
         try {
+          this.observeScheduleLead(at);
           this.nodes.get(n.trackId)?.instrument.trigger(n.pitch, n.duration, at, n.velocity);
         } catch {
           // an instrument refusing one note must not stop the phrase
@@ -571,7 +573,18 @@ class AudioEngine {
     if (want('tone')) node.instrument.setCutoff(v('tone'), time);
   }
 
+  /** If Tone's clock is handing us events late, give the next ticks more scheduling headroom. */
+  private observeScheduleLead(time: number): void {
+    const raised = schedulerGuard.observeLead(time - Tone.immediate());
+    if (raised === null) return;
+    const context = Tone.getContext() as Tone.Context;
+    context.lookAhead = raised;
+    // Tone's setter makes the tick interval half the look-ahead; keep the original responsive tick.
+    context.updateInterval = TONE_CLOCK_INTERVAL_SECONDS;
+  }
+
   private tickAutomation(time: number) {
+    this.observeScheduleLead(time);
     const p = this.lastProject;
     if (!p) return;
     const beat = transport().getTicksAtTime(time) / transport().PPQ;
@@ -634,6 +647,7 @@ class AudioEngine {
         }));
       if (!events.length) continue;
       const part = new Tone.Part<NoteEvent>((time, ev) => {
+        this.observeScheduleLead(time);
         const seconds = (ev.dur * 60) / transport().bpm.value;
         this.nodes.get(ev.trackId)?.instrument.trigger(ev.pitch, seconds, time, ev.vel);
       }, events);

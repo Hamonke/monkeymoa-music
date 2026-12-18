@@ -6,6 +6,7 @@ import { useStore } from './store';
 import { useBridge } from './bridge';
 import { liveWams, wamErrors } from './audio/wam';
 import { useMetrics } from './firstRun';
+import { schedulerGuard } from './audio/schedulerGuard';
 
 declare const __APP_VERSION__: string;
 export const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
@@ -37,7 +38,16 @@ export interface Diagnostics {
   app: string;
   browser: string;
   platform: string;
-  audio: { state: string; sampleRate: number | null; baseLatencyMs: number | null; outputLatencyMs: number | null };
+  audio: {
+    state: string;
+    sampleRate: number | null;
+    baseLatencyMs: number | null;
+    outputLatencyMs: number | null;
+    schedulerLookaheadMs: number;
+    lateScheduledEvents: number;
+    automaticHeadroomRaises: number;
+    initialSchedulerLookaheadMs: number;
+  };
   bridge: { status: string; port: number; remote: boolean; serverVersion: string | null; problem: string | null; latest: string | null };
   permissions: Record<string, string>;
   storage: { usedMb: number | null; quotaMb: number | null };
@@ -57,10 +67,26 @@ const ms = (s: number | undefined) => (typeof s === 'number' && Number.isFinite(
 
 export async function collectDiagnostics(): Promise<Diagnostics> {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : 'node';
-  let audio: Diagnostics['audio'] = { state: 'unknown', sampleRate: null, baseLatencyMs: null, outputLatencyMs: null };
+  const stats = schedulerGuard.stats();
+  let audio: Diagnostics['audio'] = {
+    state: 'unknown',
+    sampleRate: null,
+    baseLatencyMs: null,
+    outputLatencyMs: null,
+    schedulerLookaheadMs: stats.lookAheadMs,
+    lateScheduledEvents: stats.lateEvents,
+    automaticHeadroomRaises: stats.headroomRaises,
+    initialSchedulerLookaheadMs: stats.initialLookAheadMs,
+  };
   try {
     const c = Tone.getContext().rawContext as unknown as AudioContext;
-    audio = { state: c.state, sampleRate: c.sampleRate, baseLatencyMs: ms(c.baseLatency), outputLatencyMs: ms(c.outputLatency) };
+    audio = {
+      ...audio,
+      state: c.state,
+      sampleRate: c.sampleRate,
+      baseLatencyMs: ms(c.baseLatency),
+      outputLatencyMs: ms(c.outputLatency),
+    };
   } catch {
     // no audio context
   }
@@ -105,6 +131,7 @@ export function diagnosticsText(d: Diagnostics): string {
   const lines = [
     `MonkeyMoa Studio ${d.app} · ${d.browser} · ${d.platform}`,
     `Audio: ${d.audio.state}, ${d.audio.sampleRate ?? '?'} Hz, latency base ${d.audio.baseLatencyMs ?? '?'} ms / output ${d.audio.outputLatencyMs ?? '?'} ms`,
+    `Playback scheduler: ${d.audio.schedulerLookaheadMs} ms look-ahead (started at ${d.audio.initialSchedulerLookaheadMs} ms), ${d.audio.lateScheduledEvents} late event(s), ${d.audio.automaticHeadroomRaises} automatic headroom boost(s)`,
     `Bridge: ${d.bridge.status} (port ${d.bridge.port}${d.bridge.remote ? ', online demo' : ''}${d.bridge.serverVersion ? `, server ${d.bridge.serverVersion}` : ''}${d.bridge.problem ? `, problem: ${d.bridge.problem}` : ''}${d.bridge.latest ? `, update ${d.bridge.latest} available` : ''})`,
     `Permissions: ${Object.entries(d.permissions).map(([k, v]) => `${k} ${v}`).join(', ')}`,
     `Storage: ${d.storage.usedMb ?? '?'} MB used of ${d.storage.quotaMb ?? '?'} MB`,

@@ -20,6 +20,9 @@ describe('diagnostics and bug report', () => {
     for (const secret of ['TOPSECRET', 'My Secret Song', 'Hidden Track Name', 'words nobody', useStore.getState().project.meta?.projectId ?? 'xx']) expect(all).not.toContain(secret);
     expect(body).toContain('<details>');
     expect(body).toContain('Error: Something broke');
+    expect(body).toContain('Playback scheduler:');
+    expect(d.audio.schedulerLookaheadMs).toBeGreaterThanOrEqual(100);
+    expect(d.audio.lateScheduledEvents).toBeGreaterThanOrEqual(0);
     expect(url.startsWith('https://github.com/iltempe/openband/issues/new?')).toBe(true);
     expect(new URL(url).searchParams.get('template')).toBe('bug.yml');
   });
