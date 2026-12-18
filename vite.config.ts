@@ -30,7 +30,7 @@ function openbandPwa(): Plugin {
       const version = `${pkg.version}-${hash}`;
       const sw = fs.readFileSync('scripts/sw.template.js', 'utf8').replace('__VERSION__', version).replace('__PRECACHE__', JSON.stringify(precache, null, 1));
       fs.writeFileSync(path.join(outDir, 'sw.js'), sw);
-      fs.writeFileSync(path.join(outDir, 'version.json'), JSON.stringify({ app: 'openband', version: pkg.version, build: version }) + '\n');
+      fs.writeFileSync(path.join(outDir, 'version.json'), JSON.stringify({ app: 'monkeymoa-studio', version: pkg.version, build: version }) + '\n');
       // Deep links on static hosts (GitHub Pages serves 404.html for unknown paths).
       fs.copyFileSync(path.join(outDir, 'index.html'), path.join(outDir, '404.html'));
       // Headers for Netlify and Cloudflare Pages (the same CSP and cache rules as the Docker image).

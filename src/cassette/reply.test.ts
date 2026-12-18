@@ -25,7 +25,10 @@ describe('a return', () => {
   it('tampered, it does not open', async () => {
     const { me, l, reply } = await make();
     const box = await sealReply(reply, l.privateKey, me.box.publicKey);
-    await expect(openReply({ ...box, body: `A${box.body.slice(1)}` }, me.box.privateKey)).rejects.toThrow();
+    // Make sure the mutation always changes the body: a hard-coded "A" is a
+    // no-op whenever the random ciphertext already starts with "A".
+    const tamperedBody = `${box.body[0] === 'A' ? 'B' : 'A'}${box.body.slice(1)}`;
+    await expect(openReply({ ...box, body: tamperedBody }, me.box.privateKey)).rejects.toThrow();
   });
   it('signed by another key with the same name, it says so', async () => {
     const { me, reply } = await make();
