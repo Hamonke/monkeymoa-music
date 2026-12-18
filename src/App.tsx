@@ -5,47 +5,35 @@ import { commands } from './commands';
 import { liveNoteOff, liveNoteOn, typingPitch } from './input';
 import { Toolbar, rewind, togglePlay, toggleRecord } from './components/Toolbar';
 import { Arrangement } from './components/Arrangement';
-import { Editor } from './components/Editor';
-import { SmartControls } from './components/SmartControls';
-import { Mixer } from './components/Mixer';
 import { copyRegion, cutRegion, hasClipboard, pasteRegion, splitAtPlayhead } from './ui/regionEdit';
 import { DOCK_DEFAULT, setDockHeight, useDockSize } from './ui/dockSize';
 import { Library } from './components/Library';
 import { AIPanel } from './components/AIPanel';
 import { MusicalTyping } from './components/MusicalTyping';
-import { Effects } from './components/Effects';
-import { AnalysisPanel } from './components/AnalysisPanel';
-import { ProblemsPanel } from './components/ProblemsPanel';
-import { LyricsPanel } from './components/Lyrics';
 import * as I from './components/Icons';
 import { SoundFontDialog, handleDroppedFiles } from './components/ImportUI';
 import { MicOverlay } from './components/Mic';
 import { ABOverlay, TakesDialog } from './components/Takes';
-import { CommentsPanel, ExplainMenu } from './components/Comments';
-import { CompareBanner, RecoveryBanner, VersionsPanel } from './components/Versions';
-import { ProjectsPanel } from './components/Projects';
-import { ProposalsPanel } from './components/Proposals';
-import { CassettesPanel } from './components/Cassettes';
-import { DevicesPanel } from './components/Devices';
-import { ClipsPanel } from './components/Clips';
-import { RehearsalPanel } from './components/Rehearsal';
+import { ExplainMenu } from './components/Comments';
+import { CompareBanner, RecoveryBanner } from './components/Versions';
 import { JoinDialog } from './components/Collab';
 import { DiagnosticsPage } from './components/Diagnostics';
 import { ShortcutsSheet, TemplateGallery, TourCard, Welcome, useOverlays } from './components/Welcome';
 import { PluginBrowser, PluginRestoreOverlay, PluginWindow } from './components/Plugins';
 import { useT } from './i18n';
-import { FlubsPanel } from './components/Flubs';
 import { DawReportDialog } from './components/DawReport';
-import { CreateDialog, EnsemblePanel } from './components/Ensemble';
-import { ReleasePanel } from './components/Release';
+import { CreateDialog } from './components/Ensemble';
 import { PublishConfirm } from './components/Publish';
 import { WavExport } from './components/WavExport';
 import { AudioSettings } from './components/AudioSettings';
 import { About } from './components/About';
-import { ExportPlatformsDialog, PilotPanel } from './components/Pilot';
+import { ExportPlatformsDialog } from './components/Pilot';
 import { isRecordingTake, jumpToFlub, markFlub } from './flubLive';
 import { acceptGhost, dismissGhosts, ghostsShown, nextGhost } from './ghost';
 import { isLocalStudio, useConfig } from './config';
+import { PanelBody } from './components/PanelBody';
+import { MobileStudio } from './components/MobileStudio';
+import { useMobileLayout } from './ui/mobile';
 
 function useShortcuts() {
   useEffect(() => {
@@ -238,13 +226,18 @@ export function App() {
   const t = useT();
   const dockHeight = useDockSize((d) => d.height);
   const localOnly = useConfig(isLocalStudio);
+  const mobile = useMobileLayout();
 
   return (
-    <div className="app">
-      <Toolbar />
-      <div className="main">
-        {s.libraryOpen && <Library />}
-        <div className="center">
+    <div className={`app ${mobile ? 'mobile' : ''}`}>
+      {mobile ? (
+        <MobileStudio />
+      ) : (
+        <>
+          <Toolbar />
+          <div className="main">
+            {s.libraryOpen && <Library />}
+            <div className="center">
           <Arrangement />
           {s.bottom && (
             <div className="dock" style={{ height: dockHeight }}>
@@ -337,31 +330,15 @@ export function App() {
                 </button>
               </div>
               <div className={`dock-body ${s.bottom}`}>
-                {s.bottom === 'smart' && <SmartControls />}
-                {s.bottom === 'editor' && <Editor />}
-                {s.bottom === 'mixer' && <Mixer />}
-                {s.bottom === 'fx' && <Effects />}
-                {s.bottom === 'analysis' && <AnalysisPanel />}
-                {s.bottom === 'problems' && <ProblemsPanel />}
-                {s.bottom === 'lyrics' && <LyricsPanel />}
-                {s.bottom === 'comments' && <CommentsPanel />}
-                {s.bottom === 'versions' && <VersionsPanel />}
-                {s.bottom === 'projects' && <ProjectsPanel />}
-                {s.bottom === 'proposals' && <ProposalsPanel />}
-                {s.bottom === 'cassettes' && <CassettesPanel />}
-                {s.bottom === 'devices' && <DevicesPanel />}
-                {s.bottom === 'clips' && <ClipsPanel />}
-                {s.bottom === 'rehearsal' && <RehearsalPanel />}
-                {s.bottom === 'flubs' && <FlubsPanel />}
-                {!localOnly && s.bottom === 'ensemble' && <EnsemblePanel />}
-                {!localOnly && s.bottom === 'release' && <ReleasePanel />}
-                {s.bottom === 'pilot' && <PilotPanel />}
+                <PanelBody panel={s.bottom} localOnly={localOnly} />
               </div>
             </div>
           )}
-        </div>
-        {s.aiOpen && !localOnly && <AIPanel />}
-      </div>
+            </div>
+            {s.aiOpen && !localOnly && <AIPanel />}
+          </div>
+        </>
+      )}
       {s.keyboardOpen && <MusicalTyping />}
       <SoundFontDialog />
       <RecoveryBanner />

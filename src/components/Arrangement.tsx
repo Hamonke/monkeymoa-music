@@ -33,8 +33,11 @@ import { frozenStale, usesFrozen } from '../audio/freeze';
 import { openPluginBrowser } from './Plugins';
 import { ENERGY_H, EnergyCorner, EnergyLane, useEnergyShown } from './EnergyLane';
 import { isLocalStudio, useConfig } from '../config';
+import { useMobileLayout } from '../ui/mobile';
 
 export const HEADER_W = 252;
+/** The phone layout gives the traffic lanes more room: a compact sticky track header. */
+export const MOBILE_HEADER_W = 132;
 export const TRACK_H = 80;
 const STRUCT_H = 24;
 const RULER_H = 38 + STRUCT_H;
@@ -52,6 +55,8 @@ export function Arrangement() {
   /** The scrollLeft we last set ourselves; other scroll changes are the user's. */
   const autoScrollRef = useRef<number | null>(null);
   const t = useT();
+  const mobile = useMobileLayout();
+  const headerW = mobile ? MOBILE_HEADER_W : HEADER_W;
   const totalBeats = Math.max(40 * BEATS_PER_BAR, Math.ceil((projectEnd(project) + 24 * BEATS_PER_BAR) / BEATS_PER_BAR) * BEATS_PER_BAR);
 
   useEffect(() => {
@@ -86,7 +91,7 @@ export function Arrangement() {
   }, [playing]);
 
   const energy = useEnergyShown();
-  const style = { width: HEADER_W + totalBeats * zoom, '--beat': `${zoom}px`, '--bar': `${zoom * BEATS_PER_BAR}px` } as CSSProperties;
+  const style = { width: headerW + totalBeats * zoom, '--header-w': `${headerW}px`, '--beat': `${zoom}px`, '--bar': `${zoom * BEATS_PER_BAR}px` } as CSSProperties;
 
   return (
     <section className="arrangement">
@@ -97,13 +102,13 @@ export function Arrangement() {
               {energy && <EnergyCorner />}
               <StructureCorner />
               <div className="arr-corner-buttons">
-                <button className="chip" onClick={() => commands.add_track({ kind: 'instrument' })}>
+                <button className="chip" onClick={() => commands.add_track({ kind: 'instrument' })} title={t('arr.addInstrument')}>
                   <I.Plus width={14} height={14} /> {t('arr.addInstrument')}
                 </button>
-                <button className="chip" onClick={() => commands.add_track({ kind: 'drums' })}>
+                <button className="chip" onClick={() => commands.add_track({ kind: 'drums' })} title={t('arr.addDrums')}>
                   <I.Plus width={14} height={14} /> {t('arr.addDrums')}
                 </button>
-                <button className="chip" onClick={() => commands.add_track({ kind: 'audio' })}>
+                <button className="chip" onClick={() => commands.add_track({ kind: 'audio' })} title={t('arr.addAudio')}>
                   <I.Plus width={14} height={14} /> {t('arr.addAudio')}
                 </button>
               </div>
@@ -117,8 +122,14 @@ export function Arrangement() {
           {project.tracks.map((t) => (
             <TrackRow key={t.id} track={t} regions={project.regions.filter((r) => r.trackId === t.id)} />
           ))}
-          {project.tracks.length === 0 && <EmptyState />}
-          <Playhead scrollRef={scrollRef} top={RULER_H + (energy ? ENERGY_H : 0)} followPausedRef={followPausedRef} autoScrollRef={autoScrollRef} />
+          {project.tracks.length === 0 && <EmptyState headerW={headerW} />}
+          <Playhead
+            scrollRef={scrollRef}
+            top={RULER_H + (energy ? ENERGY_H : 0)}
+            followPausedRef={followPausedRef}
+            autoScrollRef={autoScrollRef}
+            headerW={headerW}
+          />
         </div>
       </div>
       <div className="zoom-ctl">
@@ -142,10 +153,10 @@ function SnapButton() {
   );
 }
 
-function EmptyState() {
+function EmptyState({ headerW }: { headerW: number }) {
   const t = useT();
   return (
-    <div className="empty-state" style={{ marginLeft: HEADER_W }}>
+    <div className="empty-state" style={{ marginLeft: headerW }}>
       <h2>{t('arr.emptyTitle')}</h2>
       <p>{t('arr.emptyText')}</p>
       <div className="row">
@@ -295,16 +306,18 @@ function Playhead({
   top,
   followPausedRef,
   autoScrollRef,
+  headerW,
 }: {
   scrollRef: RefObject<HTMLDivElement>;
   top: number;
   followPausedRef: MutableRefObject<boolean>;
   autoScrollRef: MutableRefObject<number | null>;
+  headerW: number;
 }) {
   const pos = usePosition();
   const zoom = useStore((s) => s.zoom);
   const playing = useStore((s) => s.isPlaying);
-  const x = HEADER_W + pos * zoom;
+  const x = headerW + pos * zoom;
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -312,12 +325,12 @@ function Playhead({
     const right = el.scrollLeft + el.clientWidth;
     // Recenter at either edge: the right edge is ordinary following; the left edge catches
     // a loop wrap (or a view that was ahead of the playhead when playback was resumed).
-    if (x > right - 60 || x < el.scrollLeft + HEADER_W) {
-      const target = Math.max(0, x - HEADER_W - 80);
+    if (x > right - 60 || x < el.scrollLeft + headerW) {
+      const target = Math.max(0, x - headerW - 80);
       autoScrollRef.current = target;
       el.scrollLeft = target;
     }
-  }, [x, playing, scrollRef, followPausedRef, autoScrollRef]);
+  }, [x, playing, scrollRef, followPausedRef, autoScrollRef, headerW]);
 
   return (
     <div className="playhead" style={{ top, transform: `translateX(${x}px)` }}>

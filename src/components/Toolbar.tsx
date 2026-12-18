@@ -65,7 +65,7 @@ export function rewind() {
   engine.position = useStore.getState().project.loop.enabled ? useStore.getState().project.loop.start : 0;
 }
 
-function Lcd() {
+export function Lcd() {
   const pos = usePosition();
   const project = useStore((s) => s.project);
   const commit = useStore((s) => s.commit);
@@ -175,7 +175,7 @@ function Lcd() {
   );
 }
 
-function ProjectMenu() {
+export function ProjectMenu() {
   const [open, setOpen] = useState(false);
   const pwa = usePwa();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -189,7 +189,7 @@ function ProjectMenu() {
 
   return (
     <div className="menu-wrap">
-      <button className="icon-btn" onClick={() => setOpen(!open)} title={t('menu.title')}>
+      <button className="icon-btn" onClick={() => setOpen(!open)} title={t('menu.title')} aria-label={t('menu.title')}>
         <I.Menu />
       </button>
       {open && (

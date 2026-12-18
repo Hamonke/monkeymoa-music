@@ -13,6 +13,7 @@ import { runCommand } from '../commands';
 import { TOUR_STEPS } from '../tour';
 import * as I from './Icons';
 import brandIcon from '../assets/brand-icon.svg';
+import { isMobileNow, useMobileLayout } from '../ui/mobile';
 
 export const useOverlays = create<{ templates: boolean; shortcuts: boolean; exportPlatforms: boolean }>(() => ({ templates: false, shortcuts: false, exportPlatforms: false }));
 
@@ -140,6 +141,8 @@ export function TemplateGallery() {
                 try {
                   if (!useStore.getState().audioReady) await enter();
                   await openTemplate(tp.id);
+                  // On a phone the arrangement is the home screen; don't strand the user in Comments.
+                  if (isMobileNow()) useStore.getState().set({ bottom: null, libraryOpen: false });
                   close();
                   beginTour();
                 } catch (e) {
@@ -168,13 +171,14 @@ const TOUR_TARGET: Record<string, string> = { play: '.t-play', region: '.lane', 
 export function TourCard() {
   const tour = useTour((x) => x.tour);
   const t = useT();
+  const mobile = useMobileLayout();
   const step = tour && tour.step !== 'done' ? tour.step : null;
   useEffect(() => {
     if (!step) return;
-    const el = document.querySelector(TOUR_TARGET[step]);
+    const el = document.querySelector(step === 'mixer' && mobile ? '.m-tabbar' : TOUR_TARGET[step]);
     el?.classList.add('tour-target');
     return () => el?.classList.remove('tour-target');
-  }, [step]);
+  }, [step, mobile]);
   if (!step) return null;
   const n = TOUR_STEPS.indexOf(step) + 1;
   return (
