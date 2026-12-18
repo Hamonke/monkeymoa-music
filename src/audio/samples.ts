@@ -38,17 +38,23 @@ async function hashId(data: ArrayBuffer) {
   return 'smp_' + [...new Uint8Array(digest).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-function register(s: StoredSample, buf: AudioBuffer) {
+function register(s: StoredSample, buf: AudioBuffer, keepRaw = true, publish = true, notify = true) {
   buffers.set(s.id, buf);
-  raw.set(s.id, s);
-  useSamples.setState((st) => {
-    const missing = { ...st.missing };
-    delete missing[s.id];
-    return {
-      info: { ...st.info, [s.id]: { id: s.id, name: s.name, duration: buf.duration, sampleRate: buf.sampleRate, channels: buf.numberOfChannels } },
-      missing,
-    };
-  });
+  if (keepRaw) raw.set(s.id, s);
+  if (publish)
+    useSamples.setState((st) => {
+      const missing = { ...st.missing };
+      delete missing[s.id];
+      return {
+        info: { ...st.info, [s.id]: { id: s.id, name: s.name, duration: buf.duration, sampleRate: buf.sampleRate, channels: buf.numberOfChannels } },
+        missing,
+      };
+    });
+  if (notify) listeners.forEach((fn) => fn());
+}
+
+/** Tell listeners (the engine) that sample buffers changed outside the normal import paths. */
+export function notifySamplesChanged() {
   listeners.forEach((fn) => fn());
 }
 
@@ -71,6 +77,26 @@ export async function importSample(data: ArrayBuffer, name: string, type = 'audi
     register(stored, buf);
   }
   return useSamples.getState().info[id];
+}
+
+/**
+ * Decode a sample that ships inside the app (the bundled FluidR3 factory instruments) into the
+ * in-memory buffer cache. Bundled samples are fetched again from the app bundle each session, so they
+ * are neither copied to IndexedDB nor listed in the useSamples() index (which UIs use for user audio).
+ */
+export async function importBundledSample(data: ArrayBuffer, name: string, type = 'audio/wav'): Promise<SampleInfo> {
+  const id = await hashId(data);
+  const infoOf = (buf: AudioBuffer): SampleInfo => ({ id, name, duration: buf.duration, sampleRate: buf.sampleRate, channels: buf.numberOfChannels });
+  const existing = buffers.get(id);
+  if (existing) return useSamples.getState().info[id] ?? infoOf(existing);
+  let buf: AudioBuffer;
+  try {
+    buf = await decode(data);
+  } catch {
+    throw new Error(`Could not decode “${name}”: unsupported or damaged audio file`);
+  }
+  register({ id, name, type, data: new ArrayBuffer(0) }, buf, false, false, false);
+  return useSamples.getState().info[id] ?? infoOf(buf);
 }
 
 /** Make sure the given samples are decoded in memory (loads them from the backend). */

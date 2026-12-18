@@ -117,6 +117,11 @@ class AudioEngine {
     }, '4n').start(0);
     // Automation: evaluate the curves every 32nd note, in step with the transport (loops included).
     transport().scheduleRepeat((time) => this.tickAutomation(time), '32n', 0);
+    // Tempo-synced MonkeyMoa effects follow the transport's clock (start / pause / stop anchors).
+    const reclock = (time: number) => this.syncMoaClocks(typeof time === 'number' ? time : undefined);
+    transport().on('start', reclock);
+    transport().on('pause', reclock);
+    transport().on('stop', reclock);
     // Audio clips and sampler zones need their buffers: rebuild once a sample finishes loading.
     onSamplesChanged(() => {
       this.samplesVersion++;
@@ -157,7 +162,10 @@ class AudioEngine {
     return Math.max(0, tr.getTicksAtTime(Tone.immediate()) / tr.PPQ);
   }
   set position(beats: number) {
-    if (this.ready) transport().ticks = Math.max(0, Math.round(beats * transport().PPQ));
+    if (this.ready) {
+      transport().ticks = Math.max(0, Math.round(beats * transport().PPQ));
+      this.syncMoaClocks();
+    }
   }
   get playing() {
     return transport().state === 'started';
@@ -358,6 +366,7 @@ class AudioEngine {
     this.syncPdc();
     this.syncSidechains(p);
     this.syncParts(p);
+    this.syncMoaClocks();
   }
 
   private syncTrack(track: Track) {
@@ -508,6 +517,17 @@ class AudioEngine {
       const d = n.isBus ? 0 : (max - (lat.get(id) ?? 0)) / sr;
       if (Math.abs(Number(n.pdc.delayTime.value) - d) > 1e-9) n.pdc.delayTime.setValueAtTime(d, Tone.now());
     }
+  }
+
+  /** Where the song's beat clock is, for the built-in tempo-synced MonkeyMoa effects. */
+  private syncMoaClocks(time?: number) {
+    if (!this.ready || !this.lastProject) return;
+    const tr = transport();
+    const raw = Tone.getContext().rawContext as unknown as BaseAudioContext;
+    const now = raw.currentTime;
+    const at = typeof time === 'number' && Number.isFinite(time) ? Math.max(now, time) : now;
+    const beat = tr.getTicksAtTime(at) / tr.PPQ;
+    for (const n of this.nodes.values()) n.fx.setMoaClock(at, beat, this.lastProject.bpm);
   }
 
   /** Sidechain keys (G1): the source's signal after its effects, before its fader and mute — a muted

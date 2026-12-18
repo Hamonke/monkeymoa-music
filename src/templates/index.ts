@@ -43,7 +43,7 @@ const ballad: SongPlan = {
       { type: 'chords', start_bar: 1, chords: progression(['I', 'V', 'vi', 'IV'], 'C'), style: 'arpeggio', octave: 3, velocity: 0.55, name: 'Verse' },
       { type: 'chords', start_bar: 5, chords: progression(['vi', 'IV', 'I', 'V'], 'C'), octave: 3, velocity: 0.7, name: 'Chorus' },
     ] },
-    { name: 'Strings', instrument: 'silk-strings', volume: 0.55, parts: [{ type: 'chords', start_bar: 5, chords: progression(['vi', 'IV', 'I', 'V'], 'C'), octave: 4, velocity: 0.5 }] },
+    { name: 'Strings', instrument: 'fluid-strings', volume: 0.55, parts: [{ type: 'chords', start_bar: 5, chords: progression(['vi', 'IV', 'I', 'V'], 'C'), octave: 4, velocity: 0.5 }] },
     { name: 'Melody', instrument: 'neon-lead', volume: 0.6, parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: [
       ...mel(1, [['E4', 0], ['G4', 1], ['G4', 2, 2], ['D4', 4], ['E4', 5], ['G4', 6, 2], ['C5', 8, 2], ['B4', 10], ['A4', 11], ['A4', 12, 4]]),
       ...mel(5, [['A4', 0], ['C5', 1, 2], ['A4', 3], ['C5', 4], ['E5', 5, 3], ['G4', 8], ['E5', 9, 2], ['D5', 11], ['D5', 12, 4]]),
@@ -107,7 +107,7 @@ const rock: SongPlan = {
   key: 'E',
   tracks: [
     { name: 'Drums', instrument: 'kit-studio', kind: 'drums', parts: [{ type: 'drums', start_bar: 1, bars: 8, pattern: { kick: 'x-----x-x-------', snare: '----X-------X---', hihat: 'x-x-x-x-x-x-x-x-', crash: 'x---------------' } }] },
-    { name: 'Guitar', instrument: 'chip', volume: 0.6, parts: [{ type: 'chords', start_bar: 1, chords: rep(progression(['I', 'bVII', 'IV', 'I'], 'E'), 2), style: 'stabs', octave: 3, velocity: 0.8 }] },
+    { name: 'Guitar', instrument: 'clean-electric', volume: 0.6, parts: [{ type: 'chords', start_bar: 1, chords: rep(progression(['I', 'bVII', 'IV', 'I'], 'E'), 2), style: 'stabs', octave: 3, velocity: 0.8 }] },
     { name: 'Bass', instrument: 'finger-bass', parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: rep(['E1', 'D2', 'A1', 'E1'], 2).flatMap((p, bar) => Array.from({ length: 8 }, (_, k) => ({ pitch: p, start: bar * 4 + k * 0.5, duration: 0.45, velocity: k % 2 ? 0.65 : 0.85 }))) }] },
   ],
   sections: [
@@ -128,7 +128,7 @@ const bossa: SongPlan = {
   key: 'D',
   tracks: [
     { name: 'Percussion', instrument: 'kit-studio', kind: 'drums', volume: 0.6, parts: [{ type: 'drums', start_bar: 1, bars: 8, pattern: { kick: 'x--x----x--x----', rim: 'x--x--x---x--x--', hihat: 'xxxxxxxxxxxxxxxx' } }] },
-    { name: 'Guitar', instrument: 'pluck', parts: [{ type: 'chords', start_bar: 1, chords: rep(progression(['Imaj7', 'ii7', 'V7', 'Imaj7'], 'D'), 2), style: 'stabs', octave: 3, velocity: 0.55 }] },
+    { name: 'Guitar', instrument: 'fluid-nylon-guitar', parts: [{ type: 'chords', start_bar: 1, chords: rep(progression(['Imaj7', 'ii7', 'V7', 'Imaj7'], 'D'), 2), style: 'stabs', octave: 3, velocity: 0.55 }] },
     { name: 'Bass', instrument: 'finger-bass', volume: 0.7, parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: rep(['D2', 'E2', 'A1', 'D2'], 2).flatMap((p, bar) => [{ pitch: p, start: bar * 4, duration: 1.4 }, { pitch: p, start: bar * 4 + 1.5, duration: 0.5 }, { pitch: p, start: bar * 4 + 2, duration: 1.4 }, { pitch: p, start: bar * 4 + 3.5, duration: 0.5 }]) }] },
   ],
   sections: [{ name: 'A', kind: 'verse', start_bar: 1, length_bars: 8 }],
@@ -145,7 +145,7 @@ const songwriter: SongPlan = {
   bpm: 92,
   key: 'G',
   tracks: [
-    { name: 'Guitar', instrument: 'pluck', parts: [{ type: 'chords', start_bar: 1, chords: rep(progression(['I', 'vi', 'IV', 'V'], 'G'), 2), style: 'arpeggio', octave: 3, velocity: 0.6 }] },
+    { name: 'Guitar', instrument: 'fluid-steel-guitar', parts: [{ type: 'chords', start_bar: 1, chords: rep(progression(['I', 'vi', 'IV', 'V'], 'G'), 2), style: 'arpeggio', octave: 3, velocity: 0.6 }] },
     { name: 'Voice', instrument: 'neon-lead', volume: 0.6, parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: [
       ...mel(1, [['D4', 0.5, 0.5], ['D4', 1], ['B3', 2, 2], ['E4', 4.5, 0.5], ['E4', 5], ['C4', 6, 2], ['C4', 8.5, 0.5], ['D4', 9], ['E4', 10, 2], ['D4', 12, 4]]),
       ...mel(5, [['G4', 0, 2], ['E4', 2, 2], ['C4', 4, 2], ['E4', 6, 2], ['D4', 8, 2], ['B3', 10, 2], ['A3', 12, 4]]),
@@ -173,7 +173,7 @@ const ambient: SongPlan = {
   key: 'Dm',
   tracks: [
     { name: 'Pad', instrument: 'aurora-pad', reverb: 0.6, parts: [{ type: 'chords', start_bar: 1, chords: progression(['i', 'bVI', 'bIII', 'bVII'], 'Dm'), beats_per_chord: 8, octave: 3, velocity: 0.5 }] },
-    { name: 'Strings', instrument: 'silk-strings', volume: 0.5, reverb: 0.5, parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: [{ pitch: 'A4', start: 0, duration: 8 }, { pitch: 'C5', start: 8, duration: 8 }, { pitch: 'G4', start: 16, duration: 8 }, { pitch: 'A4', start: 24, duration: 8 }] }] },
+    { name: 'Strings', instrument: 'fluid-strings', volume: 0.5, reverb: 0.5, parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: [{ pitch: 'A4', start: 0, duration: 8 }, { pitch: 'C5', start: 8, duration: 8 }, { pitch: 'G4', start: 16, duration: 8 }, { pitch: 'A4', start: 24, duration: 8 }] }] },
     { name: 'Bells', instrument: 'crystal-bells', volume: 0.4, reverb: 0.7, parts: [{ type: 'notes', start_bar: 1, length_bars: 8, notes: [0, 3, 7, 10, 16, 19, 23, 26].map((s, i) => ({ pitch: ['D5', 'F5', 'A5', 'E5'][i % 4], start: s, duration: 2, velocity: 0.45 })) }] },
   ],
   sections: [{ name: 'Scene', kind: 'intro', start_bar: 1, length_bars: 8 }],

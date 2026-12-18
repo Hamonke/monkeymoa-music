@@ -5,6 +5,8 @@ import type { TrackFx } from '../types';
 import { WamEffect, type WamInstance } from './wam';
 import { NativeEffect } from './native';
 import { loadMasterWorklets } from './master';
+import { MoaEffect, loadMoaWorklets, type MoaClock } from './moaPlugins';
+import { normalizeMoaSlots, moaPlugin } from '../moaPlugins';
 
 import { defaultFx } from '../fxDefaults';
 export { defaultFx };
@@ -12,7 +14,7 @@ export { defaultFx };
 /** Fill in any missing section, e.g. for projects saved before a parameter existed. */
 export function normalizeFx(fx?: Partial<TrackFx>): TrackFx {
   const d = defaultFx();
-  return { amp: { ...d.amp, ...fx?.amp }, eq: { ...d.eq, ...fx?.eq }, comp: { ...d.comp, ...fx?.comp }, plugins: fx?.plugins ?? [], ...(fx?.trim ? { trim: fx.trim } : {}) };
+  return { amp: { ...d.amp, ...fx?.amp }, eq: { ...d.eq, ...fx?.eq }, comp: { ...d.comp, ...fx?.comp }, plugins: fx?.plugins ?? [], moa: normalizeMoaSlots(fx?.moa), ...(fx?.trim ? { trim: fx.trim } : {}) };
 }
 
 const dbToGain = (db: number) => Math.pow(10, db / 20);
@@ -68,6 +70,12 @@ export class FxChain {
   private makeup = new Tone.Gain(1);
   private routing = '';
   private plugins = new Map<string, WamEffect | NativeEffect>();
+  /** Built-in MonkeyMoa plugin effects (AudioWorklet), by slot id. */
+  private moa = new Map<string, MoaEffect>();
+  private moaLoad: Promise<void> | null = null;
+  private moaReady = false;
+  /** Tempo anchor for the beat-synced MonkeyMoa effects (set by the engine live, by the render offline). */
+  private moaClock: MoaClock | null = null;
   /** Level-matched A/B (F20): the whole chain (slotId null) or one plugin bypassed, with this gain in its place. */
   private compare: { slotId: string | null; gainDb: number } | null = null;
   private compareGain = new Tone.Gain(1);
@@ -80,7 +88,18 @@ export class FxChain {
 
   /** Resolves when every plugin in the chain has loaded (or failed). */
   get ready() {
-    return Promise.all([...[...this.plugins.values()].map((p) => p.ready), ...(this.cwLoad ? [this.cwLoad] : [])]).then(() => undefined);
+    return Promise.all([...[...this.plugins.values()].map((p) => p.ready), ...(this.cwLoad ? [this.cwLoad] : []), ...(this.moaLoad ? [this.moaLoad] : [])]).then(() => undefined);
+  }
+
+  private ensureMoa(): Promise<void> {
+    this.moaLoad ??= (async () => {
+      const raw = this.input.context.rawContext as unknown as BaseAudioContext;
+      if (!(await loadMoaWorklets(raw))) return;
+      this.moaReady = true;
+      this.routing = '';
+      this.update(this.last);
+    })();
+    return this.moaLoad;
   }
 
   private ensureComp() {
@@ -127,6 +146,26 @@ export class FxChain {
       if (!this.plugins.has(s.id)) this.plugins.set(s.id, (s.format ?? 'wam') === 'wam' ? new WamEffect(s.url, s.state, this.keyPrefix && `${this.keyPrefix}:${s.id}`) : new NativeEffect(s, this.keyPrefix && `${this.keyPrefix}:${s.id}`));
       this.plugins.get(s.id)!.setBypass(!s.on);
     }
+    const moaSlots = fx.moa ?? [];
+    // MonkeyMoa plugins: drop removed/replaced slots; create the rest once their worklet is ready.
+    for (const [id, m] of this.moa) {
+      const s = moaSlots.find((x) => x.id === id);
+      if (!s || s.pluginId !== m.pluginId) {
+        m.dispose();
+        this.moa.delete(id);
+        this.routing = '';
+      }
+    }
+    if (moaSlots.some((s) => moaPlugin(s.pluginId)) && !this.moaReady) void this.ensureMoa();
+    if (this.moaReady) {
+      const rawCtx = this.input.context.rawContext as unknown as BaseAudioContext;
+      for (const s of moaSlots) {
+        if (!this.moa.has(s.id) && moaPlugin(s.pluginId)) {
+          this.moa.set(s.id, new MoaEffect(rawCtx, s.pluginId, s.params));
+          this.routing = '';
+        }
+      }
+    }
     this.last = raw;
     const cmp = this.compare;
     const hpfOn = !!fx.eq.hpf?.on;
@@ -135,7 +174,8 @@ export class FxChain {
     const side = fx.comp.on && fx.comp.sidechain ? fx.comp.sidechain : null;
     if (fx.comp.on && !this.cw) void this.ensureComp();
     const worklet = fx.comp.on && !!this.cw;
-    const routing = `${fx.amp.on}${hpfOn}${fx.eq.on}${bandList.length}${fx.comp.on}${worklet}|${slots.map((s) => s.id).join(',')}|${cmp ? `${cmp.slotId}` : ''}`;
+    const moaSig = moaSlots.map((s) => `${s.id}:${s.pluginId}:${s.on && this.moa.has(s.id) ? 1 : 0}`).join(',');
+    const routing = `${fx.amp.on}${hpfOn}${fx.eq.on}${bandList.length}${fx.comp.on}${worklet}|${slots.map((s) => s.id).join(',')}|${cmp ? `${cmp.slotId}` : ''}|${moaSig}`;
     if (routing !== this.routing) {
       this.routing = routing;
       this.input.disconnect();
@@ -149,7 +189,9 @@ export class FxChain {
       this.comp.connect(this.makeup);
       this.plugins.forEach((p) => p.output.disconnect());
       this.compareGain.disconnect();
-      const stages: { in: Tone.InputNode; out: Tone.ToneAudioNode }[] = [];
+      this.moa.forEach((m) => m.node.disconnect());
+      for (const m of this.moa.values()) m.inPath = false;
+      const stages: { in: Tone.InputNode; out: Tone.OutputNode }[] = [];
       if (cmp && cmp.slotId === null) stages.push({ in: this.compareGain, out: this.compareGain });
       else {
         if (fx.amp.on) stages.push({ in: this.amp.input, out: this.amp.output });
@@ -168,13 +210,26 @@ export class FxChain {
           const p = this.plugins.get(s.id)!;
           stages.push({ in: p.input, out: p.output });
         }
+        for (const s of moaSlots) {
+          if (!s.on) continue;
+          const m = this.moa.get(s.id);
+          if (!m) continue;
+          stages.push({ in: m.node, out: m.node });
+          m.inPath = true;
+        }
       }
-      let from: Tone.ToneAudioNode = this.input;
+      let from: Tone.OutputNode = this.input;
       for (const st of stages) {
-        from.connect(st.in);
+        Tone.connect(from, st.in);
         from = st.out;
       }
-      from.connect(this.output);
+      Tone.connect(from, this.output);
+    }
+    for (const s of moaSlots) {
+      const m = this.moa.get(s.id);
+      if (!m) continue;
+      m.set(s.params);
+      if (this.moaClock) m.setClock(this.moaClock);
     }
     this.amp.set(fx.amp);
     this.eq.low.rampTo(fx.eq.low, 0.03);
@@ -253,7 +308,19 @@ export class FxChain {
     if (this.compare && this.compare.slotId === null) return 0;
     let l = 0;
     for (const [id, p] of this.plugins) if (this.compare?.slotId !== id) l += p.activeLatency;
+    for (const m of this.moa.values()) if (m.inPath) l += m.latency;
     return l;
+  }
+
+  /**
+   * Where the song's beat clock is: the tempo-synced MonkeyMoa effects (Stutter Gate, Tempo Echo)
+   * compute beat = beat + (contextTime − time) × bpm / 60 (the anchor beat at the anchor time).
+   * Live: the engine sends the transport anchor; offline render: the start of the render region
+   * (pre-roll, fromBeat, project bpm).
+   */
+  setMoaClock(time: number, beat: number, bpm: number) {
+    this.moaClock = { time, beat, bpm };
+    for (const m of this.moa.values()) m.setClock(this.moaClock);
   }
 
   /** Hear the chain (or one plugin) bypassed at matched loudness; null goes back to normal. Live only. */
@@ -269,6 +336,8 @@ export class FxChain {
 
   dispose() {
     this.plugins.forEach((p) => p.dispose());
+    this.moa.forEach((m) => m.dispose());
+    this.moa.clear();
     this.amp.dispose();
     this.cw?.disconnect();
     [this.input, this.output, this.eq, this.comp, this.makeup, this.compareGain, this.hpf, this.key, ...this.bands].forEach((n) => n.dispose());

@@ -1,6 +1,7 @@
-// Fully synthesized instrument presets — no samples, so everything is redistributable.
-// Factories only use Tone constructors, so they work both in the live context and inside
-// Tone.Offline() for bouncing to WAV.
+// Built-in sound library: synthesized instrument presets (no samples, so everything is redistributable)
+// and the bundled FluidR3 sampled presets (MIT; see factorySamples.generated.ts). Synth factories only
+// use Tone constructors, so they work both in the live context and inside Tone.Offline() for bouncing
+// to WAV; factory sampled presets play through SampleInstrument from the preloaded bundled WAVs.
 import * as Tone from 'tone';
 import './toneFix';
 import type { CustomInstrument, TrackKind } from '../types';
@@ -9,6 +10,7 @@ import { AudioTrackInput, SampleInstrument } from './sampler';
 import { WamInstrument } from './wam';
 import { NativeInstrument } from './native';
 import { voiceOptions } from './synthParams';
+import { FLUIDR3_PRESETS } from './factorySamples.generated';
 
 export interface InstrumentPreset {
   id: string;
@@ -18,24 +20,80 @@ export interface InstrumentPreset {
   description: string;
   /** Default smart-control tone for the preset. */
   cutoff: number;
+  /**
+   * Built-in sampled instrument (bundled FluidR3 MIT WAVs): plays through SampleInstrument, but lives
+   * here rather than in the project — its sample files ship with the app and are not saved per song.
+   */
+  factory?: CustomInstrument;
 }
 
 export const PRESETS: InstrumentPreset[] = [
+  // Keys — synthesized
   { id: 'felt-piano', name: 'Felt Piano', kind: 'instrument', category: 'Keys', description: 'Soft, intimate piano', cutoff: 0.78 },
   { id: 'velvet-keys', name: 'Velvet Keys', kind: 'instrument', category: 'Keys', description: 'Vintage FM electric piano', cutoff: 0.85 },
   { id: 'retro-organ', name: 'Retro Organ', kind: 'instrument', category: 'Keys', description: 'Tonewheel organ', cutoff: 0.8 },
   { id: 'crystal-bells', name: 'Crystal Bells', kind: 'instrument', category: 'Keys', description: 'Shimmering FM bells', cutoff: 0.95 },
+  { id: 'suitcase-ep', name: 'Suitcase EP', kind: 'instrument', category: 'Keys', description: 'Warm tine electric piano with a bell-like bark', cutoff: 0.84 },
+  { id: 'dyno-tines', name: 'Dyno Tines', kind: 'instrument', category: 'Keys', description: 'Bright, glassy FM tine piano', cutoff: 0.9 },
+  { id: 'wurly-bark', name: 'Wurli Bark', kind: 'instrument', category: 'Keys', description: 'Reedy electric piano with a growl', cutoff: 0.84 },
+  { id: 'dx-keys', name: 'DX Keys', kind: 'instrument', category: 'Keys', description: 'Sparkling 80s digital FM keys', cutoff: 0.92 },
+  { id: 'gospel-drawbar', name: 'Gospel Drawbar', kind: 'instrument', category: 'Keys', description: 'Full drawbar organ with a percussive click', cutoff: 0.82 },
+  { id: 'glass-celeste', name: 'Glass Celeste', kind: 'instrument', category: 'Keys', description: 'Glassy celesta with a long bell-like decay', cutoff: 0.94 },
+  { id: 'music-box', name: 'Music Box', kind: 'instrument', category: 'Keys', description: 'Delicate plucked tine music box', cutoff: 0.9 },
+  { id: 'funk-clav', name: 'Funk Clav', kind: 'instrument', category: 'Keys', description: 'Snappy clavinet with a resonant pluck', cutoff: 0.86 },
+
+  // Synth
   { id: 'neon-lead', name: 'Neon Lead', kind: 'instrument', category: 'Synth', description: 'Analog sawtooth lead', cutoff: 0.82 },
   { id: 'pluck', name: 'Glass Pluck', kind: 'instrument', category: 'Synth', description: 'Bright pluck', cutoff: 0.9 },
   { id: 'chip', name: '8-Bit Hero', kind: 'instrument', category: 'Synth', description: 'Retro console square wave', cutoff: 0.9 },
+  { id: 'supersaw-wide', name: 'Super Saw', kind: 'instrument', category: 'Synth', description: 'Seven-voice supersaw for wide hooks', cutoff: 0.82 },
+  { id: 'warm-poly', name: 'Warm Poly', kind: 'instrument', category: 'Synth', description: 'Lush analog poly with a soft attack', cutoff: 0.78 },
+  { id: 'fm-pluck', name: 'FM Pluck', kind: 'instrument', category: 'Synth', description: 'Bright metallic FM pluck for chord hooks', cutoff: 0.9 },
+  { id: 'sync-lead', name: 'Sync Lead', kind: 'instrument', category: 'Synth', description: 'Cutting resonant synth lead', cutoff: 0.82 },
+  { id: 'vox-lead', name: 'Vox Lead', kind: 'instrument', category: 'Synth', description: 'Breathy vocal-style lead', cutoff: 0.84 },
+  { id: 'arp-pluck', name: 'Arp Pluck', kind: 'instrument', category: 'Synth', description: 'Tight squelchy pluck for arpeggios', cutoff: 0.88 },
+
+  // Bass
   { id: 'sub-bass', name: 'Sub Bass', kind: 'instrument', category: 'Bass', description: 'Deep, round bass', cutoff: 0.55 },
   { id: 'acid-bass', name: 'Acid Line', kind: 'instrument', category: 'Bass', description: 'Resonant 303-style bass', cutoff: 0.7 },
   { id: 'finger-bass', name: 'Finger Bass', kind: 'instrument', category: 'Bass', description: 'Fingered electric bass', cutoff: 0.6 },
+  { id: 'reese-bass', name: 'Reese Bass', kind: 'instrument', category: 'Bass', description: 'Wide detuned reese bass with a growl', cutoff: 0.6 },
+  { id: 'moog-bass', name: 'Mini Bass', kind: 'instrument', category: 'Bass', description: 'Round analog bass with a woody filter', cutoff: 0.58 },
+  { id: 'rubber-bass', name: 'Rubber Bass', kind: 'instrument', category: 'Bass', description: 'Bouncy resonant funk bass', cutoff: 0.68 },
+  { id: 'slap-bass', name: 'Slap Bass', kind: 'instrument', category: 'Bass', description: 'Bright slap-style bass with a quick pop', cutoff: 0.72 },
+  { id: 'fretless-soul', name: 'Fretless Soul', kind: 'instrument', category: 'Bass', description: 'Singing fretless bass with a soft swell', cutoff: 0.62 },
+  { id: 'sub-growl', name: 'Sub Growl', kind: 'instrument', category: 'Bass', description: 'Deep sub bass with a gritty saw edge', cutoff: 0.52 },
+
+  // Pads & Strings
   { id: 'aurora-pad', name: 'Aurora Pad', kind: 'instrument', category: 'Pads & Strings', description: 'Wide, evolving pad', cutoff: 0.62 },
   { id: 'silk-strings', name: 'Silk Strings', kind: 'instrument', category: 'Pads & Strings', description: 'Synth string ensemble', cutoff: 0.68 },
+  { id: 'nebula-pad', name: 'Nebula Pad', kind: 'instrument', category: 'Pads & Strings', description: 'Slow-blooming supersaw pad with a long tail', cutoff: 0.62 },
+  { id: 'aether-choir', name: 'Aether Choir', kind: 'instrument', category: 'Pads & Strings', description: 'Airy vocal-style choir pad', cutoff: 0.72 },
+  { id: 'hollow-strings', name: 'Hollow Strings', kind: 'instrument', category: 'Pads & Strings', description: 'Mellow bowed string ensemble pad', cutoff: 0.7 },
+  { id: 'tape-strings', name: 'Tape Strings', kind: 'instrument', category: 'Pads & Strings', description: 'Warm, slightly drifting analog strings', cutoff: 0.68 },
+  { id: 'drift-pad', name: 'Drift Pad', kind: 'instrument', category: 'Pads & Strings', description: 'Floating detuned triangle pad for ambient beds', cutoff: 0.65 },
+  { id: 'shimmer-pad', name: 'Shimmer Pad', kind: 'instrument', category: 'Pads & Strings', description: 'Glassy slow-attack FM shimmer pad', cutoff: 0.75 },
+
+  // Guitars
+  { id: 'clean-electric', name: 'Clean Electric', kind: 'instrument', category: 'Guitars', description: 'Sparkling clean electric guitar', cutoff: 0.86 },
+  { id: 'muted-funk', name: 'Muted Funk', kind: 'instrument', category: 'Guitars', description: 'Tight wah-muted rhythm guitar', cutoff: 0.82 },
+
+  // Brass & Winds
+  { id: 'analog-brass', name: 'Analog Brass', kind: 'instrument', category: 'Brass & Winds', description: 'Bold analog brass with a filter swell', cutoff: 0.8 },
+  { id: 'fanfare-brass', name: 'Fanfare Brass', kind: 'instrument', category: 'Brass & Winds', description: 'Wide cinematic brass chords', cutoff: 0.82 },
+  { id: 'soft-horn', name: 'Soft Horn', kind: 'instrument', category: 'Brass & Winds', description: 'Mellow horn with a gentle swell', cutoff: 0.72 },
+  { id: 'muted-trumpet', name: 'Muted Trumpet', kind: 'instrument', category: 'Brass & Winds', description: 'Nasal muted brass with a sharp bite', cutoff: 0.84 },
+  { id: 'reed-tenor', name: 'Reed Tenor', kind: 'instrument', category: 'Brass & Winds', description: 'Breathy reed lead for jazz and soul', cutoff: 0.78 },
+  { id: 'woodwind-solo', name: 'Woodwind Solo', kind: 'instrument', category: 'Brass & Winds', description: 'Hollow, woody clarinet-style solo', cutoff: 0.8 },
+
+  // Drums
   { id: 'kit-studio', name: 'Studio Kit', kind: 'drums', category: 'Drums', description: 'Tight, punchy pop kit', cutoff: 1 },
   { id: 'kit-808', name: 'Trap 808', kind: 'drums', category: 'Drums', description: 'Drum machine with long kick', cutoff: 1 },
   { id: 'kit-lofi', name: 'Dusty Lo-Fi', kind: 'drums', category: 'Drums', description: 'Dusty, saturated kit', cutoff: 0.72 },
+  { id: 'kit-neon', name: 'Neon Electro', kind: 'drums', category: 'Drums', description: 'Bright electro kit with a short punchy kick', cutoff: 1 },
+
+  // Factory sampled instruments from FluidR3_GM.sf2 (MIT): 18 presets over Keys, Guitars, Bass, Pads & Strings, Brass & Winds.
+  ...FLUIDR3_PRESETS,
 ];
 
 export const presetById = (id: string) => PRESETS.find((p) => p.id === id);
@@ -201,6 +259,362 @@ export const VOICES: Record<string, VoiceDef> = {
       volume: -19,
     },
   },
+
+  // ---- Keys ----
+  'suitcase-ep': {
+    synth: 'fm',
+    options: {
+      harmonicity: 1,
+      modulationIndex: 3.4,
+      oscillator: { type: 'sine' },
+      modulation: { type: 'triangle' },
+      envelope: { attack: 0.002, decay: 1.8, sustain: 0.28, release: 1.4 },
+      modulationEnvelope: { attack: 0.001, decay: 0.45, sustain: 0.08, release: 0.6 },
+      volume: -12,
+    },
+  },
+  'dyno-tines': {
+    synth: 'fm',
+    options: {
+      harmonicity: 3.5,
+      modulationIndex: 4.8,
+      oscillator: { type: 'sine' },
+      modulation: { type: 'sine' },
+      envelope: { attack: 0.001, decay: 2.2, sustain: 0.12, release: 1.6 },
+      modulationEnvelope: { attack: 0.001, decay: 0.12, sustain: 0.01, release: 0.3 },
+      volume: -13,
+    },
+  },
+  'wurly-bark': {
+    synth: 'fm',
+    options: {
+      harmonicity: 2.01,
+      modulationIndex: 5.2,
+      oscillator: { type: 'sine' },
+      modulation: { type: 'square' },
+      envelope: { attack: 0.003, decay: 1.3, sustain: 0.24, release: 0.8 },
+      modulationEnvelope: { attack: 0.002, decay: 0.3, sustain: 0.14, release: 0.3 },
+      volume: -12,
+    },
+  },
+  'dx-keys': {
+    synth: 'fm',
+    options: {
+      harmonicity: 2,
+      modulationIndex: 6.5,
+      oscillator: { type: 'sine' },
+      modulation: { type: 'sine' },
+      envelope: { attack: 0.001, decay: 1.5, sustain: 0.18, release: 1.2 },
+      modulationEnvelope: { attack: 0.001, decay: 0.35, sustain: 0.04, release: 0.4 },
+      volume: -12,
+    },
+  },
+  'gospel-drawbar': {
+    synth: 'synth',
+    options: {
+      oscillator: { type: 'custom', partials: [1, 0.9, 0.62, 0.38, 0.34, 0.18, 0.13, 0.22] },
+      envelope: { attack: 0.003, decay: 0.04, sustain: 0.96, release: 0.15 },
+      volume: -18,
+    },
+  },
+  'glass-celeste': {
+    synth: 'fm',
+    options: {
+      harmonicity: 7,
+      modulationIndex: 2.2,
+      oscillator: { type: 'sine' },
+      modulation: { type: 'sine' },
+      envelope: { attack: 0.001, decay: 2.8, sustain: 0.02, release: 2.6 },
+      modulationEnvelope: { attack: 0.001, decay: 1.2, sustain: 0.02, release: 1.4 },
+      volume: -14,
+    },
+  },
+  'music-box': {
+    synth: 'fm',
+    options: {
+      harmonicity: 8,
+      modulationIndex: 2.8,
+      oscillator: { type: 'sine' },
+      modulation: { type: 'triangle' },
+      envelope: { attack: 0.001, decay: 0.7, sustain: 0, release: 1.1 },
+      modulationEnvelope: { attack: 0.001, decay: 0.1, sustain: 0, release: 0.2 },
+      volume: -17,
+    },
+  },
+  'funk-clav': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'custom', partials: [1, 0.42, 0.86, 0.35, 0.62, 0.26, 0.42, 0.18, 0.24] },
+      filter: { Q: 2.5, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.001, decay: 0.35, sustain: 0.12, release: 0.16 },
+      filterEnvelope: { attack: 0.001, decay: 0.18, sustain: 0.08, release: 0.15, baseFrequency: 700, octaves: 3.6 },
+      volume: -15,
+    },
+  },
+
+  // ---- Synth ----
+  'supersaw-wide': {
+    synth: 'synth',
+    options: {
+      oscillator: { type: 'fatsawtooth', count: 7, spread: 52 },
+      envelope: { attack: 0.012, decay: 0.45, sustain: 0.86, release: 0.8 },
+      volume: -22,
+    },
+  },
+  'warm-poly': {
+    synth: 'synth',
+    options: {
+      oscillator: { type: 'fatsawtooth', count: 4, spread: 28 },
+      envelope: { attack: 0.08, decay: 0.7, sustain: 0.72, release: 1.1 },
+      volume: -19,
+    },
+  },
+  'fm-pluck': {
+    synth: 'fm',
+    options: {
+      harmonicity: 2,
+      modulationIndex: 5,
+      oscillator: { type: 'triangle' },
+      modulation: { type: 'sine' },
+      envelope: { attack: 0.001, decay: 0.5, sustain: 0.05, release: 0.45 },
+      modulationEnvelope: { attack: 0.001, decay: 0.18, sustain: 0.02, release: 0.2 },
+      volume: -13,
+    },
+  },
+  'sync-lead': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'sawtooth' },
+      filter: { Q: 3.6, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.006, decay: 0.2, sustain: 0.72, release: 0.25 },
+      filterEnvelope: { attack: 0.012, decay: 0.32, sustain: 0.22, release: 0.3, baseFrequency: 520, octaves: 3.8 },
+      volume: -14,
+    },
+  },
+  'vox-lead': {
+    synth: 'fm',
+    options: {
+      harmonicity: 1.5,
+      modulationIndex: 2.4,
+      oscillator: { type: 'sine' },
+      modulation: { type: 'triangle' },
+      envelope: { attack: 0.05, decay: 0.22, sustain: 0.86, release: 0.5 },
+      modulationEnvelope: { attack: 0.05, decay: 0.4, sustain: 0.24, release: 0.4 },
+      volume: -12,
+    },
+  },
+  'arp-pluck': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'square' },
+      filter: { Q: 4.2, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.002, decay: 0.16, sustain: 0.08, release: 0.15 },
+      filterEnvelope: { attack: 0.002, decay: 0.14, sustain: 0, release: 0.16, baseFrequency: 900, octaves: 4 },
+      volume: -15,
+    },
+  },
+
+  // ---- Bass ----
+  'reese-bass': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'fatsawtooth', count: 3, spread: 28 },
+      filter: { Q: 2, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.012, decay: 0.45, sustain: 0.84, release: 0.35 },
+      filterEnvelope: { attack: 0.01, decay: 0.5, sustain: 0.55, release: 0.35, baseFrequency: 190, octaves: 2.6 },
+      volume: -13,
+    },
+  },
+  'moog-bass': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'sawtooth' },
+      filter: { Q: 2.6, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.004, decay: 0.5, sustain: 0.55, release: 0.22 },
+      filterEnvelope: { attack: 0.003, decay: 0.28, sustain: 0.22, release: 0.2, baseFrequency: 200, octaves: 2.8 },
+      volume: -9,
+    },
+  },
+  'rubber-bass': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'square' },
+      filter: { Q: 5.5, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.003, decay: 0.35, sustain: 0.6, release: 0.18 },
+      filterEnvelope: { attack: 0.003, decay: 0.3, sustain: 0.12, release: 0.2, baseFrequency: 170, octaves: 3.4 },
+      volume: -12,
+    },
+  },
+  'slap-bass': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'sawtooth' },
+      filter: { Q: 2.2, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.002, decay: 0.55, sustain: 0.2, release: 0.18 },
+      filterEnvelope: { attack: 0.002, decay: 0.16, sustain: 0.06, release: 0.14, baseFrequency: 300, octaves: 4.4 },
+      volume: -11,
+    },
+  },
+  'fretless-soul': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'triangle' },
+      filter: { Q: 3, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.025, decay: 0.55, sustain: 0.78, release: 0.35 },
+      filterEnvelope: { attack: 0.06, decay: 0.5, sustain: 0.5, release: 0.3, baseFrequency: 240, octaves: 2 },
+      volume: -9,
+    },
+  },
+  'sub-growl': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'fatsawtooth', count: 2, spread: 10 },
+      filter: { Q: 1.2, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.006, decay: 0.5, sustain: 0.78, release: 0.3 },
+      filterEnvelope: { attack: 0.004, decay: 0.3, sustain: 0.35, release: 0.25, baseFrequency: 110, octaves: 2.5 },
+      volume: -8,
+    },
+  },
+
+  // ---- Pads & Strings ----
+  'nebula-pad': {
+    synth: 'synth',
+    options: {
+      oscillator: { type: 'fatsawtooth', count: 6, spread: 55 },
+      envelope: { attack: 1.3, decay: 1.5, sustain: 0.82, release: 3.2 },
+      volume: -23,
+    },
+  },
+  'aether-choir': {
+    synth: 'fm',
+    options: {
+      harmonicity: 1.5,
+      modulationIndex: 1.7,
+      oscillator: { type: 'sine' },
+      modulation: { type: 'triangle' },
+      envelope: { attack: 0.5, decay: 1.2, sustain: 0.86, release: 2 },
+      modulationEnvelope: { attack: 0.5, decay: 1, sustain: 0.5, release: 1.5 },
+      volume: -17,
+    },
+  },
+  'hollow-strings': {
+    synth: 'synth',
+    options: {
+      oscillator: { type: 'fatsawtooth', count: 5, spread: 18 },
+      envelope: { attack: 0.42, decay: 0.8, sustain: 0.84, release: 1.6 },
+      volume: -21,
+    },
+  },
+  'tape-strings': {
+    synth: 'synth',
+    options: {
+      oscillator: { type: 'fatsawtooth', count: 5, spread: 13 },
+      envelope: { attack: 0.22, decay: 0.5, sustain: 0.9, release: 1.2 },
+      volume: -21,
+    },
+  },
+  'drift-pad': {
+    synth: 'synth',
+    options: {
+      oscillator: { type: 'fattriangle', count: 6, spread: 65 },
+      envelope: { attack: 1.15, decay: 1.4, sustain: 0.78, release: 3.2 },
+      volume: -19,
+    },
+  },
+  'shimmer-pad': {
+    synth: 'fm',
+    options: {
+      harmonicity: 2,
+      modulationIndex: 1.25,
+      oscillator: { type: 'sine' },
+      modulation: { type: 'sine' },
+      envelope: { attack: 0.9, decay: 1.4, sustain: 0.86, release: 2.8 },
+      modulationEnvelope: { attack: 1.2, decay: 1.2, sustain: 0.45, release: 2 },
+      volume: -16,
+    },
+  },
+
+  // ---- Guitars ----
+  'clean-electric': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'sawtooth' },
+      filter: { Q: 1.6, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.003, decay: 1.5, sustain: 0.18, release: 0.4 },
+      filterEnvelope: { attack: 0.003, decay: 0.4, sustain: 0.2, release: 0.35, baseFrequency: 750, octaves: 2.6 },
+      volume: -14,
+    },
+  },
+  'muted-funk': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'custom', partials: [1, 0.45, 0.2, 0.1, 0.06] },
+      filter: { Q: 2.8, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.002, decay: 0.3, sustain: 0.05, release: 0.14 },
+      filterEnvelope: { attack: 0.002, decay: 0.16, sustain: 0.08, release: 0.14, baseFrequency: 420, octaves: 3 },
+      volume: -11,
+    },
+  },
+
+  // ---- Brass & Winds ----
+  'analog-brass': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'sawtooth' },
+      filter: { Q: 1.4, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.045, decay: 0.5, sustain: 0.82, release: 0.32 },
+      filterEnvelope: { attack: 0.085, decay: 0.4, sustain: 0.55, release: 0.3, baseFrequency: 280, octaves: 2.6 },
+      volume: -13,
+    },
+  },
+  'fanfare-brass': {
+    synth: 'synth',
+    options: {
+      oscillator: { type: 'fatsawtooth', count: 4, spread: 16 },
+      envelope: { attack: 0.03, decay: 0.55, sustain: 0.72, release: 0.4 },
+      volume: -17,
+    },
+  },
+  'soft-horn': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'fatsawtooth', count: 2, spread: 8 },
+      filter: { Q: 0.8, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.11, decay: 0.45, sustain: 0.86, release: 0.3 },
+      filterEnvelope: { attack: 0.16, decay: 0.45, sustain: 0.62, release: 0.3, baseFrequency: 230, octaves: 1.8 },
+      volume: -13,
+    },
+  },
+  'muted-trumpet': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'sawtooth' },
+      filter: { Q: 3.8, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.025, decay: 0.3, sustain: 0.74, release: 0.22 },
+      filterEnvelope: { attack: 0.03, decay: 0.22, sustain: 0.4, release: 0.22, baseFrequency: 520, octaves: 2.4 },
+      volume: -15,
+    },
+  },
+  'reed-tenor': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'custom', partials: [1, 0.05, 0.55, 0.1, 0.34, 0.08, 0.22, 0.05, 0.12] },
+      filter: { Q: 1.8, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.03, decay: 0.35, sustain: 0.8, release: 0.26 },
+      filterEnvelope: { attack: 0.035, decay: 0.3, sustain: 0.5, release: 0.24, baseFrequency: 380, octaves: 2.2 },
+      volume: -14,
+    },
+  },
+  'woodwind-solo': {
+    synth: 'mono',
+    options: {
+      oscillator: { type: 'custom', partials: [1, 0.02, 0.42, 0.04, 0.22, 0.03, 0.12, 0.02, 0.06] },
+      filter: { Q: 1.2, type: 'lowpass', rolloff: -24 },
+      envelope: { attack: 0.055, decay: 0.5, sustain: 0.86, release: 0.28 },
+      filterEnvelope: { attack: 0.06, decay: 0.4, sustain: 0.55, release: 0.28, baseFrequency: 330, octaves: 2 },
+      volume: -15,
+    },
+  },
 };
 
 const SYNTHS = { synth: Tone.Synth, mono: Tone.MonoSynth, fm: Tone.FMSynth } as const;
@@ -275,23 +689,24 @@ function buildKit(variant: string, out: Tone.ToneAudioNode): KitVoices {
   const hits = new Map<number, Hit>();
   const keep = <T extends Tone.ToneAudioNode>(n: T) => (nodes.push(n), n);
   const is808 = variant === 'kit-808';
+  const isNeon = variant === 'kit-neon';
 
   // Kick
   const kick = keep(
     new Tone.MembraneSynth({
-      pitchDecay: is808 ? 0.09 : 0.035,
-      octaves: is808 ? 4.5 : 7,
+      pitchDecay: is808 ? 0.09 : isNeon ? 0.05 : 0.035,
+      octaves: is808 ? 4.5 : isNeon ? 6 : 7,
       oscillator: { type: 'sine' },
-      envelope: { attack: 0.001, decay: is808 ? 1.4 : 0.42, sustain: 0, release: 0.1 },
+      envelope: { attack: 0.001, decay: is808 ? 1.4 : isNeon ? 0.7 : 0.42, sustain: 0, release: 0.1 },
       volume: is808 ? -2 : -3,
     }).connect(out),
   );
-  hits.set(36, (t, v) => kick.triggerAttackRelease(is808 ? 'F1' : 'C1', is808 ? 1.2 : 0.4, t, v));
+  hits.set(36, (t, v) => kick.triggerAttackRelease(is808 ? 'F1' : 'C1', is808 ? 1.2 : isNeon ? 0.65 : 0.4, t, v));
 
   // Snare = noise + body
-  const snHp = keep(new Tone.Filter({ type: 'highpass', frequency: is808 ? 1800 : 1100 }).connect(out));
+  const snHp = keep(new Tone.Filter({ type: 'highpass', frequency: is808 ? 1800 : isNeon ? 1600 : 1100 }).connect(out));
   const snNoise = keep(
-    new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: is808 ? 0.16 : 0.2, sustain: 0 }, volume: -9 }).connect(snHp),
+    new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: is808 ? 0.16 : isNeon ? 0.24 : 0.2, sustain: 0 }, volume: isNeon ? -10 : -9 }).connect(snHp),
   );
   const snBody = keep(
     new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 2, envelope: { attack: 0.001, decay: 0.12, sustain: 0 }, volume: -10 }).connect(out),
@@ -302,9 +717,9 @@ function buildKit(variant: string, out: Tone.ToneAudioNode): KitVoices {
   });
 
   // Clap
-  const clBp = keep(new Tone.Filter({ type: 'bandpass', frequency: 1400, Q: 1.1 }).connect(out));
+  const clBp = keep(new Tone.Filter({ type: 'bandpass', frequency: isNeon ? 1200 : 1400, Q: isNeon ? 0.9 : 1.1 }).connect(out));
   const clap = keep(
-    new Tone.NoiseSynth({ noise: { type: 'pink' }, envelope: { attack: 0.003, decay: 0.18, sustain: 0 }, volume: -3 }).connect(clBp),
+    new Tone.NoiseSynth({ noise: { type: 'pink' }, envelope: { attack: 0.003, decay: isNeon ? 0.22 : 0.18, sustain: 0 }, volume: isNeon ? -4 : -3 }).connect(clBp),
   );
   hits.set(39, (t, v) => clap.triggerAttackRelease(0.16, t, v));
 
@@ -315,12 +730,12 @@ function buildKit(variant: string, out: Tone.ToneAudioNode): KitVoices {
   hits.set(37, (t, v) => rim.triggerAttackRelease('E5', 0.04, t, v));
 
   // Hats
-  const hatHp = keep(new Tone.Filter({ type: 'highpass', frequency: is808 ? 8000 : 7000 }).connect(out));
+  const hatHp = keep(new Tone.Filter({ type: 'highpass', frequency: is808 ? 8000 : isNeon ? 9000 : 7000 }).connect(out));
   const chh = keep(
-    new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.045, sustain: 0 }, volume: -12 }).connect(hatHp),
+    new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: isNeon ? 0.03 : 0.045, sustain: 0 }, volume: -12 }).connect(hatHp),
   );
   const ohh = keep(
-    new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.002, decay: 0.38, sustain: 0 }, volume: -14 }).connect(hatHp),
+    new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.002, decay: isNeon ? 0.28 : 0.38, sustain: 0 }, volume: -14 }).connect(hatHp),
   );
   hits.set(42, (t, v) => chh.triggerAttackRelease(0.04, t, v));
   hits.set(46, (t, v) => ohh.triggerAttackRelease(0.3, t, v));
@@ -329,7 +744,7 @@ function buildKit(variant: string, out: Tone.ToneAudioNode): KitVoices {
   const toms: [number, string][] = [[45, 'G2'], [48, 'C3'], [50, 'F3']];
   for (const [pitch, note] of toms) {
     const tom = keep(
-      new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 2.2, envelope: { attack: 0.001, decay: 0.45, sustain: 0 }, volume: -6 }).connect(out),
+      new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 2.2, envelope: { attack: 0.001, decay: isNeon ? 0.3 : 0.45, sustain: 0 }, volume: -6 }).connect(out),
     );
     hits.set(pitch, (t, v) => tom.triggerAttackRelease(note, 0.4, t, v));
   }
@@ -405,6 +820,7 @@ export function createInstrument(presetId: string, custom = customs.get(presetId
   if (custom?.source === 'native' && custom.native) return new NativeInstrument(custom, key);
   if (custom) return new SampleInstrument(custom);
   const preset = presetById(presetId);
+  if (preset?.factory) return new SampleInstrument(preset.factory);
   if (preset?.kind === 'drums') return new DrumKit(presetId);
   return new MelodicInstrument(presetId, params);
 }

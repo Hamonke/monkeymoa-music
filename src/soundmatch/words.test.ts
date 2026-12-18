@@ -6,7 +6,8 @@ import { PRESETS } from '../audio/instruments';
 
 describe('parametric synths', () => {
   it('every melodic preset has its parameters, with the preset’s own values as defaults', () => {
-    for (const p of PRESETS.filter((x) => x.kind === 'instrument')) {
+    // Synthesized melodic presets only: sampled factory instruments have no synth parameters.
+    for (const p of PRESETS.filter((x) => x.kind === 'instrument' && !x.factory)) {
       const s = synthSchema(p.id)!;
       expect(s.map((d) => d.id)).toEqual(expect.arrayContaining(['attack', 'decay', 'sustain', 'release', 'cutoff', 'level']));
       for (const d of s) {
@@ -15,6 +16,7 @@ describe('parametric synths', () => {
         expect(fromUnit(d, toUnit(d, d.default))).toBeCloseTo(d.default, 3);
       }
     }
+    for (const p of PRESETS.filter((x) => x.factory)) expect(synthSchema(p.id)).toBeNull();
     expect(synthSchema('kit-studio')).toBeNull();
     expect(synthSchema('acid-bass')!.map((d) => d.id)).toEqual(expect.arrayContaining(['filter_env', 'filter_decay', 'resonance', 'wave']));
     expect(synthSchema('crystal-bells')!.map((d) => d.id)).toEqual(expect.arrayContaining(['fm_index', 'fm_ratio']));

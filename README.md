@@ -39,8 +39,15 @@ keep.
 
 ## What's inside
 
-- Instrument, drum and audio tracks · piano roll · drum step sequencer · 15 built-in synthesized
-  instruments · mixer with sends · effects · automation.
+- Instrument, drum and audio tracks · piano roll · drum step sequencer · a large built-in sound
+  library: 50 synthesized presets plus 18 sampled instruments from the MIT-licensed FluidR3
+  SoundFont (piano, electric piano, guitars, strings, choir, brass, winds, basses, mallets, organ,
+  pads) · mixer with sends · effects · automation. See [`NOTICE.md`](NOTICE.md) and
+  [`public/fluidr3-license.txt`](public/fluidr3-license.txt) for the FluidR3 attribution.
+- **MonkeyMoa plugins** in the Effects tab: Tune Up (Auto-Tune-style monophonic pitch correction),
+  Multiband Glue (OTT-style dynamics), Stutter Gate (Gross Beat-style rhythm gate), Thickener,
+  Cloud Reverb, Tempo Echo, Wide Chorus, Moa Limiter, Bass Bloom and Auto Pan — built in, saved
+  with the project and rendered into WAV exports.
 - Loops, example songs, templates, takes and blind A/B tests, versions like git for songs, a 30-day
   history and crash recovery.
 - Microphone recording, hum-to-MIDI, MIDI keyboard input and musical typing (`K`).

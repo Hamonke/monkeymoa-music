@@ -40,8 +40,11 @@ progetto** per la copia che vuoi conservare.
 
 ## Cosa c'è dentro
 
-- Tracce strumento, batteria e audio · piano roll · step sequencer per la batteria · 15 strumenti
-  sintetizzati · mixer con mandate · effetti · automazione.
+- Tracce strumento, batteria e audio · piano roll · step sequencer per la batteria · una ricca
+  libreria integrata: 50 preset sintetizzati più 18 strumenti campionati dal FluidR3 SoundFont
+  (licenza MIT): pianoforte, piano elettrico, chitarre, archi, coro, ottoni, fiati, bassi, mallets,
+  organo e pad · mixer con mandate · effetti · automazione. Vedi [`NOTICE.md`](NOTICE.md) e
+  [`public/fluidr3-license.txt`](public/fluidr3-license.txt) per l'attribuzione FluidR3.
 - Loop, brani d'esempio, modelli, take e test A/B alla cieca, versioni tipo git per i brani, una
   cronologia di 30 giorni e il recupero dopo un crash.
 - Registrazione dal microfono, hum-to-MIDI, tastiera MIDI e tastiera musicale del computer (`K`).

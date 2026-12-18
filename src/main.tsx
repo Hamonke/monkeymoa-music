@@ -30,6 +30,7 @@ import './styles.css';
 import { App } from './App';
 import { hasSavedProject, useStore } from './store';
 import { engine } from './audio/engine';
+import { preloadFactorySamples } from './audio/factorySamples';
 import { loadDemo } from './demo';
 import { consumeHandoff } from './handoff';
 import { useBridge, connectBridge } from './bridge';
@@ -68,6 +69,9 @@ engine.sync(useStore.getState().project);
 useStore.subscribe((s, prev) => {
   if (s.project !== prev.project) engine.sync(s.project);
 });
+
+// Bundled FluidR3 sampled instruments are fetched and decoded in the background: startup never waits for them.
+void preloadFactorySamples();
 
 initReference();
 initVersions();

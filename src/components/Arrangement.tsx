@@ -7,7 +7,7 @@ import { snapFor, toggleSnap, useSnap } from '../ui/regionEdit';
 import { followsTempo, outOfSync, trimRegionStart } from '../audio/clipEdit';
 import { hasAutomation, targetKey } from '../automation';
 import { stretchFactor } from '../audio/stretch';
-import { memo, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { memo, useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type RefObject } from 'react';
 import { useOverlays } from './Welcome';
 import { PeerDots } from './Collab';
 import { useVersions } from '../versioning';
@@ -44,8 +44,13 @@ const LOOP_STRIP = 14;
 export function Arrangement() {
   const project = useStore((s) => s.project);
   const zoom = useStore((s) => s.zoom);
+  const playing = useStore((s) => s.isPlaying);
   const set = useStore((s) => s.set);
   const scrollRef = useRef<HTMLDivElement>(null);
+  /** Once the user scrolls the timeline by hand, leave the view where they put it. */
+  const followPausedRef = useRef(false);
+  /** The scrollLeft we last set ourselves; other scroll changes are the user's. */
+  const autoScrollRef = useRef<number | null>(null);
   const t = useT();
   const totalBeats = Math.max(40 * BEATS_PER_BAR, Math.ceil((projectEnd(project) + 24 * BEATS_PER_BAR) / BEATS_PER_BAR) * BEATS_PER_BAR);
 
@@ -58,9 +63,27 @@ export function Arrangement() {
       const z = useStore.getState().zoom;
       set({ zoom: clamp(z * (e.deltaY < 0 ? 1.1 : 0.9), 8, 160) });
     };
+    const onScroll = () => {
+      if (autoScrollRef.current !== null && Math.abs(el.scrollLeft - autoScrollRef.current) < 1) return;
+      followPausedRef.current = true;
+    };
     el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener('scroll', onScroll);
+    };
   }, [set]);
+
+  // Start following the playhead again when the user next starts playback. Reset on the
+  // rising edge, not on pause: otherwise a manual scroll while paused would leave following
+  // disabled for the next play.
+  useEffect(() => {
+    if (playing) {
+      followPausedRef.current = false;
+      autoScrollRef.current = null;
+    }
+  }, [playing]);
 
   const energy = useEnergyShown();
   const style = { width: HEADER_W + totalBeats * zoom, '--beat': `${zoom}px`, '--bar': `${zoom * BEATS_PER_BAR}px` } as CSSProperties;
@@ -95,7 +118,7 @@ export function Arrangement() {
             <TrackRow key={t.id} track={t} regions={project.regions.filter((r) => r.trackId === t.id)} />
           ))}
           {project.tracks.length === 0 && <EmptyState />}
-          <Playhead scrollRef={scrollRef} top={RULER_H + (energy ? ENERGY_H : 0)} />
+          <Playhead scrollRef={scrollRef} top={RULER_H + (energy ? ENERGY_H : 0)} followPausedRef={followPausedRef} autoScrollRef={autoScrollRef} />
         </div>
       </div>
       <div className="zoom-ctl">
@@ -267,7 +290,17 @@ function RulerCap() {
   return <div className="ruler-cap" style={{ transform: `translateX(${pos * zoom}px)` }} />;
 }
 
-function Playhead({ scrollRef, top }: { scrollRef: RefObject<HTMLDivElement>; top: number }) {
+function Playhead({
+  scrollRef,
+  top,
+  followPausedRef,
+  autoScrollRef,
+}: {
+  scrollRef: RefObject<HTMLDivElement>;
+  top: number;
+  followPausedRef: MutableRefObject<boolean>;
+  autoScrollRef: MutableRefObject<number | null>;
+}) {
   const pos = usePosition();
   const zoom = useStore((s) => s.zoom);
   const playing = useStore((s) => s.isPlaying);
@@ -275,10 +308,16 @@ function Playhead({ scrollRef, top }: { scrollRef: RefObject<HTMLDivElement>; to
 
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el || !playing) return;
+    if (!el || !playing || followPausedRef.current) return;
     const right = el.scrollLeft + el.clientWidth;
-    if (x > right - 60 || x < el.scrollLeft + HEADER_W) el.scrollLeft = Math.max(0, x - HEADER_W - 80);
-  }, [x, playing, scrollRef]);
+    // Recenter at either edge: the right edge is ordinary following; the left edge catches
+    // a loop wrap (or a view that was ahead of the playhead when playback was resumed).
+    if (x > right - 60 || x < el.scrollLeft + HEADER_W) {
+      const target = Math.max(0, x - HEADER_W - 80);
+      autoScrollRef.current = target;
+      el.scrollLeft = target;
+    }
+  }, [x, playing, scrollRef, followPausedRef, autoScrollRef]);
 
   return (
     <div className="playhead" style={{ top, transform: `translateX(${x}px)` }}>

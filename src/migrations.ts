@@ -3,6 +3,7 @@
 import type { Project } from './types';
 import { uid } from './music';
 import { lanesFromRecord } from './automation';
+import { normalizeMoaSlots } from './moaPlugins';
 
 export const CURRENT_VERSION = 3;
 
@@ -50,6 +51,9 @@ export function migrate(raw: unknown, now = Date.now()): Project {
   }
   // G8: plugins say their format; those saved before native plugins existed are Web Audio Modules.
   for (const t of p.tracks) for (const s of t.fx?.plugins ?? []) if (!s.format) s.format = 'wam';
+  // Built-in MonkeyMoa plugins: older saves have none (normalizeFx fills []); existing slots get
+  // defaults for parameters added later and clamped values.
+  for (const t of p.tracks) if (t.fx && t.fx.moa !== undefined) t.fx.moa = normalizeMoaSlots(t.fx.moa);
   for (const c of p.instruments ?? []) if (c.source === 'wam' && !c.format) c.format = 'wam';
   p.version = 3;
   const meta = isObject(p.meta) ? (p.meta as Partial<Project['meta']>) : {};

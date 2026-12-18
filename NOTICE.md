@@ -16,3 +16,16 @@ contributors. “GarageBand” is a trademark of Apple Inc.
 
 Project file formats (`.openband`, `.openband.json`) and existing browser storage keys are kept for
 compatibility with OpenBand.
+
+## Bundled sampled instruments — FluidR3
+
+The factory sampled instruments in `public/instruments/fluidr3/` (18 built-in presets, 209 WAV
+files) are mono 16-bit excerpts of **FluidR3_GM.sf2**, the Fluid (R3) SoundFont by Frank Wen and
+contributors. Fluid is released under the MIT License:
+
+> Copyright (c) 2000-2002, 2008 Frank Wen
+> Copyright (c) 2008 Toby Smithe (Debian packaging)
+
+The full attribution and MIT licence text is in [`public/fluidr3-license.txt`](public/fluidr3-license.txt)
+and is served with the app at `./fluidr3-license.txt`. The presets are rebuilt from the source
+SoundFont with `scripts/build-fluidr3.ts`; the generated manifest is `src/audio/factorySamples.generated.ts`.

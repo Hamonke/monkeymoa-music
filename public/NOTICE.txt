@@ -11,3 +11,8 @@ disables the in-browser AI key, plugin catalog and collaboration rooms in the ho
 
 MonkeyMoa Studio is an independent project and is not affiliated with or endorsed by OpenBand or its
 contributors. "GarageBand" is a trademark of Apple Inc.
+
+Bundled sampled instruments: 18 factory presets (209 WAVs) are extracted from FluidR3_GM.sf2, the
+Fluid (R3) SoundFont by Frank Wen and contributors, Copyright (c) 2000-2002, 2008 Frank Wen, released
+under the MIT License. See fluidr3-license.txt (served next to this file) for the full attribution
+and licence text.

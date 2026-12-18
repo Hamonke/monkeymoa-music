@@ -3,22 +3,14 @@ import { getTrack, useStore } from '../store';
 import { LoopBrowser } from './Loops';
 import { useConfig } from '../config';
 import { PRESETS, findInstrument, type InstrumentPreset } from '../audio/instruments';
+import { whenFactorySamplesReady } from '../audio/factorySamples';
+import { CATEGORY_HUE } from '../audio/categories';
 import { commands } from '../commands';
 import { engine } from '../audio/engine';
 import * as I from './Icons';
 import { importAudioFlow, importSamplerFlow, importSoundFontFlow } from './ImportUI';
 import { openPluginBrowser } from './Plugins';
 import { categoryLabel, presetDescription, useT } from '../i18n';
-
-const CATEGORY_HUE: Record<string, string> = {
-  Keys: '#34d399',
-  Synth: '#60a5fa',
-  Bass: '#f472b6',
-  'Pads & Strings': '#a78bfa',
-  Drums: '#fbbf24',
-  Imported: '#e879f9',
-  Plugins: '#22d3ee',
-};
 
 export function Library() {
   const project = useStore((s) => s.project);
@@ -30,14 +22,21 @@ export function Library() {
   const all = [...imported, ...PRESETS];
   const categories = [...new Set(all.map((p) => p.category))];
 
+  const hear = (trackId: string, p: InstrumentPreset) => {
+    const play = () => engine.preview(trackId, p.kind === 'drums' ? 36 : 60, 0.8, 0.6);
+    // Factory sampled sounds load asynchronously: wait for their buffers before previewing.
+    if (p.factory) void whenFactorySamplesReady().then(play);
+    else setTimeout(play, 60);
+  };
+
   const choose = (p: InstrumentPreset) => {
     if (selected && selected.kind === p.kind) {
       commands.update_track({ track_id: selected.id, instrument: p.id });
-      setTimeout(() => engine.preview(selected.id, p.kind === 'drums' ? 36 : 60, 0.8, 0.6), 60);
+      hear(selected.id, p);
     } else {
       const { track_id } = commands.add_track({ instrument: p.id }) as { track_id: string };
       useStore.getState().notify(t('lib.newTrack', { name: p.name }));
-      setTimeout(() => engine.preview(track_id, p.kind === 'drums' ? 36 : 60, 0.8, 0.6), 60);
+      hear(track_id, p);
     }
   };
 

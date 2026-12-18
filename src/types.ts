@@ -116,7 +116,7 @@ export interface Track {
   delay: number;
   /** Smart control "tone" (low-pass cutoff) 0..1 */
   cutoff: number;
-  /** Insert effects, applied in this order: amp → EQ → compressor. Missing = all off. */
+  /** Insert effects, applied in this order: amp → HPF/EQ → compressor → WAM/native plugin slots → MonkeyMoa slots. Missing = all off. */
   fx?: TrackFx;
   /** Polarity inverted (F20): monitoring and render. */
   polarity?: boolean;
@@ -231,8 +231,20 @@ export interface TrackFx {
   };
   /** Web Audio Module effect plugins, after the built-in units, in order. */
   plugins?: PluginSlot[];
+  /** Built-in MonkeyMoa Plugin Suite effects, after the WAM/native slots, in order (local DSP). */
+  moa?: MoaPluginSlot[];
   /** Output trim of the chain in dB (a level-match compensation made permanent, F20). */
   trim?: number;
+}
+
+/** A built-in MonkeyMoa plugin slot: a plugin id, its on/off switch and its parameter values. */
+export interface MoaPluginSlot {
+  id: string;
+  /** Registry id (moaPlugins.ts), e.g. 'tuneup', 'glue', 'cloud'. */
+  pluginId: string;
+  on: boolean;
+  /** Parameter id → value in the parameter's own range. */
+  params: Record<string, number>;
 }
 
 export interface PluginSlot {

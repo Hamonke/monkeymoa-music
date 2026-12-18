@@ -10,6 +10,7 @@ import { Knob } from './Knob';
 import * as I from './Icons';
 import { PluginSlots } from './Plugins';
 import { LevelMatchControl } from './LevelMatch';
+import { MoaPluginRack } from './MoaPlugins';
 
 export function Effects() {
   const project = useStore((s) => s.project);
@@ -141,6 +142,7 @@ function TrackEffects({ track }: { track: Track }) {
         </div>
       </Unit>
       <PluginSlots track={track} />
+      <MoaPluginRack track={track} />
     </div>
   );
 }

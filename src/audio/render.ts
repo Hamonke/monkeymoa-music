@@ -5,6 +5,7 @@ import type { AutoPoint, Project, TrackFx } from '../types';
 import { faderToDb, sendToDb } from '../music';
 import { projectEnd, projectSampleIds } from '../store';
 import { ensureSamples } from './samples';
+import { ensureFactorySamples } from './factorySamples';
 import { audibleSpans } from './clipEdit';
 import { outputOf, routeOrder, sendsOf, soloOpen } from '../routing';
 import { clipBuffer, ensureClipBuffer, needsProcessing, processingOf } from './processed';
@@ -53,9 +54,9 @@ export function bypassed(fx: TrackFx | undefined, slotId: string | null): TrackF
   if (!fx) return fx;
   if (slotId === null) {
     const n = normalizeFx(fx);
-    return { amp: { ...n.amp, on: false }, eq: { ...n.eq, on: false, hpf: undefined, bands: undefined }, comp: { ...n.comp, on: false }, plugins: [] };
+    return { amp: { ...n.amp, on: false }, eq: { ...n.eq, on: false, hpf: undefined, bands: undefined }, comp: { ...n.comp, on: false }, plugins: [], moa: [] };
   }
-  return { ...fx, plugins: (fx.plugins ?? []).filter((s) => s.id !== slotId) };
+  return { ...fx, plugins: (fx.plugins ?? []).filter((s) => s.id !== slotId), moa: (fx.moa ?? []).filter((s) => s.id !== slotId) };
 }
 
 // Small LRU of recent renders: analysis tools often render the same song several times in a row.
@@ -116,6 +117,8 @@ async function renderUncached(p: Project, o: RenderOptions): Promise<AudioBuffer
   const open = soloOpen(p);
   const included = (id: string, mute: boolean, _solo?: boolean) => (o.tracks ? o.tracks.includes(id) : !mute && (!open || open.has(id)));
   await ensureSamples(projectSampleIds(p));
+  // Built-in FluidR3 sampled instruments: their buffers may still be preloading at startup.
+  await ensureFactorySamples(p);
   // Stretched / pitch-shifted clips (F23) are processed first.
   await Promise.all(p.regions.flatMap((r) => (r.audio && needsProcessing(r.audio, p.bpm) ? [ensureClipBuffer(r.audio, p.bpm)] : [])));
 
@@ -131,7 +134,7 @@ async function renderUncached(p: Project, o: RenderOptions): Promise<AudioBuffer
   // Plugin delay compensation (G8): plugins report their latency once loaded, so with plugins in the
   // song render up to MAX_PDC_SECONDS longer, line the tracks up and trim exactly what they added.
   const nativeInstrument = (t: (typeof p.tracks)[number]) => p.instruments?.some((c) => c.id === t.instrument && c.source === 'native');
-  const pdcPad = p.tracks.some((t) => (t.fx?.plugins ?? []).some((s) => s.on) || nativeInstrument(t)) ? Math.ceil(MAX_PDC_SECONDS * sampleRate) : 0;
+  const pdcPad = p.tracks.some((t) => (t.fx?.plugins ?? []).some((s) => s.on) || (t.fx?.moa ?? []).some((s) => s.on && s.pluginId === 'limiter') || nativeInstrument(t)) ? Math.ceil(MAX_PDC_SECONDS * sampleRate) : 0;
   const ctx = new Tone.OfflineContext(withListenerParams(new OfflineAudioContext(2, Math.ceil((seconds + preRoll) * sampleRate) + latencyMax + pdcPad, sampleRate)));
   let chain: MasterChainNode | null = null;
   let keyChain: MasterChainNode | null = null;
@@ -200,6 +203,9 @@ async function renderUncached(p: Project, o: RenderOptions): Promise<AudioBuffer
       const fx = new FxChain();
       // Where native plugins can't run, the track plays its render cache: effects already in it.
       const frozen = usesFrozen(p, track, { desktop: !!desktopNative(), failed: () => false }) && track.frozen && getBuffer(track.frozen.sampleId);
+      // Tempo-synced MonkeyMoa effects (Stutter Gate, Tempo Echo) follow the exported beat grid:
+      // at audio time preRoll the transport is at fromBeat, so beat = fromBeat + (t − preRoll)·bpm/60.
+      fx.setMoaClock(preRoll, fromBeat, p.bpm);
       fx.update(frozen ? undefined : bypass?.trackId === track.id ? bypassed(track.fx, bypass.slotId) : track.fx);
       for (const lane of track.automation ?? []) {
         const tg = lane.target;
