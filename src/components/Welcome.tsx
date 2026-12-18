@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { useStore, hasSavedProject } from '../store';
 import { engine } from '../audio/engine';
-import { LANGS, setLang, t as tr, useLang, useT, type MessageKey } from '../i18n';
+import { t as tr, useT, type MessageKey } from '../i18n';
 import { TEMPLATES } from '../templates';
 import { beginTour, endTour, humAnIdea, measureLatency, openTemplate, surpriseMe, useDevices, useTour } from '../firstRun';
 import { openProjectFile, pickFiles } from './ImportUI';
@@ -41,7 +41,6 @@ async function openAnyFile() {
 
 export function Welcome() {
   const name = useStore((s) => s.project.name);
-  const lang = useLang((s) => s.lang);
   const midi = useDevices((d) => d.midiInputs);
   const [busy, setBusy] = useState<string | null>(null);
   const t = useT();
@@ -99,13 +98,6 @@ export function Welcome() {
         </div>
         <div className="welcome-foot">
           <span className="welcome-device">{midi.length ? t('wel.midiFound', { names: midi.join(', ') }) : t('wel.noMidi')}</span>
-          <span className="lang-switch">
-            {LANGS.map((l) => (
-              <button key={l.id} className={l.id === lang ? 'on' : ''} onClick={() => setLang(l.id)}>
-                {l.label}
-              </button>
-            ))}
-          </span>
         </div>
       </div>
     </div>

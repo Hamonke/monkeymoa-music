@@ -3,7 +3,6 @@ import { THEMES, setTheme, useTheme } from '../ui/theme';
 import { openAbout, useAbout } from './About';
 import { openWavExport } from './WavExport';
 import { useRef, useState } from 'react';
-import { VoiceButton } from './Voice';
 import { isLocalStudio, useConfig } from '../config';
 import { useDiagnostics } from './Diagnostics';
 import { installApp, isSafari, usePwa } from '../pwa';
@@ -21,7 +20,7 @@ import * as I from './Icons';
 import { importAudioFlow, importSoundFontFlow, openProjectFile, pickFiles } from './ImportUI';
 import { saveProject } from '../importers';
 import { useLint } from '../lintLive';
-import { LANGS, setLang, useLang, useT } from '../i18n';
+import { useT } from '../i18n';
 import { MicButton } from './Mic';
 import { recordFromMic, stopMicRecording, useMic, useRecSetup } from '../recording';
 import { useEnsemble } from '../ensemble/engines';
@@ -181,7 +180,6 @@ export function ProjectMenu() {
   const fileRef = useRef<HTMLInputElement>(null);
   const s = useStore();
   const t = useT();
-  const lang = useLang((l) => l.lang);
   const close = () => setOpen(false);
   const theme = useTheme((x) => x.pref);
   const available = useAbout((a) => a.available);
@@ -258,15 +256,6 @@ export function ProjectMenu() {
             )}
             <button onClick={() => (close(), beginTour(true))}>{t('tour.replay')}</button>
             <button onClick={() => (close(), useDiagnostics.setState({ open: true }))}>{t('diag.title')}</button>
-            <hr />
-            <div className="menu-label">{t('menu.language')}</div>
-            <div className="lang-switch">
-              {LANGS.map((l) => (
-                <button key={l.id} className={l.id === lang ? 'on' : ''} onClick={() => setLang(l.id)}>
-                  {l.label}
-                </button>
-              ))}
-            </div>
           </div>
         </>
       )}
@@ -388,7 +377,6 @@ export function Toolbar() {
             onChange={(e) => s.commit((d) => void (d.masterVolume = faderToVolume(Number(e.target.value))), { history: false })}
           />
         </div>
-        <VoiceButton />
         <button className={`icon-btn ${s.keyboardOpen ? 'on' : ''}`} onClick={() => s.set({ keyboardOpen: !s.keyboardOpen })} title={t('tb.typing')}>
           <I.Keyboard />
         </button>

@@ -3266,12 +3266,7 @@ export function savedLanguage(): Lang | null {
 }
 
 function initialLang(): Lang {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'en' || saved === 'it') return saved;
-  } catch {
-    // storage unavailable: fall back to the default
-  }
+  // English-only studio: ignore any older saved Italian choice.
   return 'en';
 }
 

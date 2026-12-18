@@ -48,9 +48,8 @@ import { loadKeyState } from './ai/keys';
 import { initPwa } from './pwa';
 import { initDiagnostics } from './diagnostics';
 import { ErrorBoundary } from './components/Diagnostics';
-import { getConfig, loadConfig } from './config';
+import { loadConfig } from './config';
 import { markDemo, restoreServer } from './storage/sync';
-import { savedLanguage, useLang } from './i18n';
 import { initJournal } from './journal';
 import { initAutoWrite } from './autoWrite';
 import { acceptGhost, initGhosts, requestGhosts, useGhost } from './ghost';
@@ -102,8 +101,6 @@ const testRunPort = new URLSearchParams(location.search).get('testrun');
 if (testRunPort) void import('./tests/testrun').then((m) => m.testRun(testRunPort));
 else void restoreServer();
 void loadConfig().finally(() => {
-  const cfg = getConfig();
-  if (cfg.defaultLanguage && !savedLanguage()) useLang.setState({ lang: cfg.defaultLanguage });
   createRoot(document.getElementById('root')!).render(
     <ErrorBoundary>
       <App />

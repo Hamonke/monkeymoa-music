@@ -296,20 +296,8 @@ export function App() {
                 <button className={s.bottom === 'versions' ? 'on' : ''} onClick={() => s.set({ bottom: 'versions' })}>
                   <I.Cycle width={14} height={14} /> {t('ver.tab')}
                 </button>
-                <button className={s.bottom === 'proposals' ? 'on' : ''} onClick={() => s.set({ bottom: 'proposals' })}>
-                  <span aria-hidden>⇄</span> {t('pr.tab')}
-                </button>
-                <button className={s.bottom === 'cassettes' ? 'on' : ''} onClick={() => s.set({ bottom: 'cassettes' })}>
-                  <span aria-hidden>▭</span> {t('ca2.tab')}
-                </button>
                 <button className={s.bottom === 'projects' ? 'on' : ''} onClick={() => s.set({ bottom: 'projects' })}>
                   <span aria-hidden>▤</span> {t('st.tab')}
-                </button>
-                <button className={s.bottom === 'rehearsal' ? 'on' : ''} onClick={() => s.set({ bottom: 'rehearsal' })}>
-                  <span aria-hidden>●</span> {t('bx.tab')}
-                </button>
-                <button className={s.bottom === 'clips' ? 'on' : ''} onClick={() => s.set({ bottom: 'clips' })}>
-                  <span aria-hidden>▯</span> {t('cl.tab')}
                 </button>
                 <button className={s.bottom === 'devices' ? 'on' : ''} onClick={() => s.set({ bottom: 'devices' })}>
                   <span aria-hidden>◎</span> {t('dv.tab')}

@@ -29,9 +29,13 @@ describe('mobile studio layout', () => {
     expect(MOBILE_MORE_PANELS).not.toContain('mixer');
     expect(MOBILE_MORE_PANELS).not.toContain('fx');
     expect(isMorePanel(null)).toBe(false);
-    // All 19 desktop dock panels are reachable: three tabs plus the sixteen in More.
+    // These retired panels are not offered in the desktop dock or the phone More sheet.
+    for (const retired of ['proposals', 'cassettes', 'clips', 'rehearsal']) {
+      expect(isMorePanel(retired as never)).toBe(false);
+    }
+    // The remaining panels stay reachable: three tabs plus the twelve in More.
     expect([...MOBILE_MORE_PANELS, 'editor', 'mixer', 'fx'].sort()).toEqual(
-      ['analysis', 'cassettes', 'clips', 'comments', 'devices', 'editor', 'ensemble', 'flubs', 'fx', 'lyrics', 'mixer', 'pilot', 'problems', 'projects', 'proposals', 'release', 'rehearsal', 'smart', 'versions'].sort(),
+      ['analysis', 'comments', 'devices', 'editor', 'ensemble', 'flubs', 'fx', 'lyrics', 'mixer', 'pilot', 'problems', 'projects', 'release', 'smart', 'versions'].sort(),
     );
   });
 });

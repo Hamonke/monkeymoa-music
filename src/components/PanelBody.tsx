@@ -11,11 +11,7 @@ import { LyricsPanel } from './Lyrics';
 import { CommentsPanel } from './Comments';
 import { VersionsPanel } from './Versions';
 import { ProjectsPanel } from './Projects';
-import { ProposalsPanel } from './Proposals';
-import { CassettesPanel } from './Cassettes';
 import { DevicesPanel } from './Devices';
-import { ClipsPanel } from './Clips';
-import { RehearsalPanel } from './Rehearsal';
 import { FlubsPanel } from './Flubs';
 import { EnsemblePanel } from './Ensemble';
 import { ReleasePanel } from './Release';
@@ -43,16 +39,8 @@ export function PanelBody({ panel, localOnly = false }: { panel: BottomPanel; lo
       return <VersionsPanel />;
     case 'projects':
       return <ProjectsPanel />;
-    case 'proposals':
-      return <ProposalsPanel />;
-    case 'cassettes':
-      return <CassettesPanel />;
     case 'devices':
       return <DevicesPanel />;
-    case 'clips':
-      return <ClipsPanel />;
-    case 'rehearsal':
-      return <RehearsalPanel />;
     case 'flubs':
       return <FlubsPanel />;
     case 'ensemble':
