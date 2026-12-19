@@ -128,6 +128,9 @@ export class MasterChainNode {
       p.cancelScheduledValues(at);
       p.setValueAtTime(p.value, at);
       p.linearRampToValueAtTime(value, at + 0.03);
+    } else if (name === 'threshold') {
+      // 0 dB is the top of the decibels range; Tone's exponential rampTo() cannot reach it.
+      this.glue.threshold.linearRampTo(value, 0.03);
     } else this.glue[name].rampTo(value, 0.03);
   }
 

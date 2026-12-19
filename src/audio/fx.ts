@@ -125,6 +125,11 @@ export class FxChain {
       p.cancelScheduledValues(at);
       p.setValueAtTime(p.value, at);
       p.linearRampToValueAtTime(value, at + 0.03);
+    } else if (name === 'threshold') {
+      // Threshold is a decibels Param: Tone's rampTo() picks an exponential ramp, but 0 dB is
+      // the top of its range and exponential cannot reach zero (Tone substitutes 1e-7, which
+      // fails the [-100, 0] range check and crashes the whole app on load). Linear is valid.
+      this.comp.threshold.linearRampTo(value, 0.03, time);
     } else if (name !== 'amount') this.comp[name].rampTo(value, 0.03, time);
   }
 
