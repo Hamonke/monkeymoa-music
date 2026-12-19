@@ -1,5 +1,6 @@
 // Built-in sound library: synthesized instrument presets (no samples, so everything is redistributable)
-// and the bundled FluidR3 sampled presets (MIT; see factorySamples.generated.ts). Synth factories only
+// and the bundled sampled presets: FluidR3 (MIT; see factorySamples.generated.ts) and Meta Open Sound
+// (CC0; see metaSamples.generated.ts). Synth factories only
 // use Tone constructors, so they work both in the live context and inside Tone.Offline() for bouncing
 // to WAV; factory sampled presets play through SampleInstrument from the preloaded bundled WAVs.
 import * as Tone from 'tone';
@@ -11,6 +12,7 @@ import { WamInstrument } from './wam';
 import { NativeInstrument } from './native';
 import { voiceOptions } from './synthParams';
 import { FLUIDR3_PRESETS } from './factorySamples.generated';
+import { META_PRESETS } from './metaSamples.generated';
 
 export interface InstrumentPreset {
   id: string;
@@ -94,6 +96,10 @@ export const PRESETS: InstrumentPreset[] = [
 
   // Factory sampled instruments from FluidR3_GM.sf2 (MIT): 18 presets over Keys, Guitars, Bass, Pads & Strings, Brass & Winds.
   ...FLUIDR3_PRESETS,
+
+  // Recorded Meta Open Sound instruments (CC0 1.0): upright piano, nylon and steel acoustic guitars,
+  // every 2 semitones with two velocity layers per note (see scripts/build-meta-samples.ts).
+  ...META_PRESETS,
 ];
 
 export const presetById = (id: string) => PRESETS.find((p) => p.id === id);

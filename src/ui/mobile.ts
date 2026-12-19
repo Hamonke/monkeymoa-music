@@ -16,6 +16,7 @@ export type MobileTab = (typeof MOBILE_TABS)[number];
 export const MOBILE_MORE_PANELS = [
   'smart',
   'analysis',
+  'tune',
   'problems',
   'lyrics',
   'comments',

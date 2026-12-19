@@ -50,6 +50,18 @@ export interface Take {
   score?: number;
 }
 
+/** One detected note in a clip's Vocal Tune, positioned in seconds from the start of the source sample. */
+export interface VocalTuneNote {
+  /** Start in seconds into the sample (0 = the sample's start, not the clip offset). */
+  start: number;
+  /** Length in seconds. */
+  duration: number;
+  /** Detected MIDI pitch at analysis time. */
+  pitch: number;
+  /** Manual pitch offset in semitones (integer, −12…12). 0 leaves the note untouched. */
+  semitones: number;
+}
+
 export interface AudioClip {
   sampleId: string;
   /** Seconds into the sample where the region starts playing. */
@@ -63,6 +75,11 @@ export interface AudioClip {
   stretch?: { mode: 'off' | 'follow_tempo' | 'fixed'; ratio?: number; originalBpm?: number };
   /** Pitch shift in semitones (decimals = cents). */
   pitch?: number;
+  /**
+   * Vocal Tune (manual autotune): the detected notes of the source sample and the pitch offset
+   * chosen for each. Applied per note before the clip's stretch / global pitch processing.
+   */
+  vocalTune?: VocalTuneNote[];
 }
 
 /** One sample mapped onto a key range of a sampler instrument. */
@@ -504,7 +521,7 @@ export interface LintConfig {
   ignored?: string[];
 }
 
-export type BottomPanel = 'smart' | 'editor' | 'mixer' | 'fx' | 'analysis' | 'problems' | 'lyrics' | 'comments' | 'versions' | 'devices' | 'projects' | 'flubs' | 'ensemble' | 'pilot' | 'release' | null;
+export type BottomPanel = 'smart' | 'editor' | 'mixer' | 'fx' | 'analysis' | 'problems' | 'lyrics' | 'comments' | 'versions' | 'devices' | 'projects' | 'flubs' | 'ensemble' | 'pilot' | 'release' | 'tune' | null;
 
 export interface BridgeLogEntry {
   id: string;

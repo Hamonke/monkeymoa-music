@@ -1,6 +1,7 @@
-// Eight small starting songs, each explained by annotations (so "teach me" is also the tutorial).
+// Nine starting songs, each explained by annotations (so "teach me" is also the tutorial).
 // Plans only: applied with the same commands the AI uses.
 import { progression, type NoteSpec, type SongPlan } from '../generate/plan';
+import { afterHours } from './afterHours';
 
 const rep = <T,>(xs: T[], n: number) => Array.from({ length: n }, () => xs).flat();
 const mel = (bar0: number, notes: [string, number, number?][]): NoteSpec[] => notes.map(([pitch, start, duration = 1]) => ({ pitch, start: (bar0 - 1) * 4 + start, duration }));
@@ -185,6 +186,7 @@ const ambient: SongPlan = {
 };
 
 export const TEMPLATES: Template[] = [
+  { id: 'afterhours', emoji: '🌙', plan: afterHours },
   { id: 'lofi', emoji: '☕', plan: lofi },
   { id: 'ballad', emoji: '🎹', plan: ballad },
   { id: 'trap', emoji: '🔥', plan: trap },

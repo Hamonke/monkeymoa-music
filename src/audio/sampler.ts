@@ -6,6 +6,9 @@ import { cutoffToHz } from '../music';
 import { getBuffer } from './samples';
 import type { Instrument } from './instruments';
 
+/** A SampleZone plus the optional MIDI-velocity band (0–127) used by packaged layered instruments. */
+type VelocityZone = SampleZone & { velLo?: number; velHi?: number };
+
 interface Voice {
   src: Tone.ToneBufferSource;
   gain: Tone.Gain;
@@ -14,6 +17,37 @@ interface Voice {
 }
 
 const MAX_VOICES = 64;
+
+/**
+ * The zone a note plays: same as before (nearest root in its key range, or the nearest root anywhere for
+ * melodic instruments) except that packaged layered instruments (Meta Open Sound piano and guitars)
+ * ship two velocity bands for the same keys. There, pick the band the incoming velocity falls in
+ * (MIDI velocity 0–127, or the nearest band), then the nearest root. Exported for the library tests.
+ */
+export function pickSampleZone(zonesIn: SampleZone[], pitch: number, velocity: number, drums = false): SampleZone | undefined {
+  const zones: VelocityZone[] = zonesIn;
+  let hits = zones.filter((z) => pitch >= z.lo && pitch <= z.hi);
+  if (!hits.length) {
+    if (drums) return undefined;
+    hits = zones;
+  }
+  if (!hits.length) return undefined;
+  if (hits.some((z) => z.velLo !== undefined || z.velHi !== undefined)) {
+    const v = Math.max(0, Math.min(127, Math.round(velocity * 127)));
+    const band = (z: VelocityZone) => [z.velLo ?? 0, z.velHi ?? 127] as const;
+    const inBand = hits.filter((z) => v >= band(z)[0] && v <= band(z)[1]);
+    if (inBand.length) hits = inBand;
+    else {
+      const dist = (z: VelocityZone) => {
+        const [lo, hi] = band(z);
+        return v < lo ? lo - v : v - hi;
+      };
+      const nearest = Math.min(...hits.map(dist));
+      hits = hits.filter((z) => dist(z) === nearest);
+    }
+  }
+  return hits.reduce((a, b) => (Math.abs(b.root - pitch) < Math.abs(a.root - pitch) ? b : a));
+}
 
 export class SampleInstrument implements Instrument {
   output: Tone.Filter;
@@ -25,16 +59,12 @@ export class SampleInstrument implements Instrument {
     this.output = new Tone.Filter({ type: 'lowpass', frequency: 20000, rolloff: -12, Q: 0.5 });
   }
 
-  private zoneFor(pitch: number): SampleZone | undefined {
-    const zones = this.def.zones;
-    const hit = zones.filter((z) => pitch >= z.lo && pitch <= z.hi);
-    if (hit.length) return hit.reduce((a, b) => (Math.abs(b.root - pitch) < Math.abs(a.root - pitch) ? b : a));
-    if (this.drums) return undefined;
-    return zones.reduce<SampleZone | undefined>((a, b) => (!a || Math.abs(b.root - pitch) < Math.abs(a.root - pitch) ? b : a), undefined);
+  private zoneFor(pitch: number, velocity: number): SampleZone | undefined {
+    return pickSampleZone(this.def.zones, pitch, velocity, this.drums);
   }
 
   private start(pitch: number, velocity: number, time: number): Voice | undefined {
-    const zone = this.zoneFor(pitch);
+    const zone = this.zoneFor(pitch, velocity);
     const buffer = zone && getBuffer(zone.sampleId);
     if (!zone || !buffer) return undefined;
     const cents = (pitch - zone.root) * 100 + (zone.tune ?? 0);

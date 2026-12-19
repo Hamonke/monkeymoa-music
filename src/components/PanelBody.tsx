@@ -16,6 +16,7 @@ import { FlubsPanel } from './Flubs';
 import { EnsemblePanel } from './Ensemble';
 import { ReleasePanel } from './Release';
 import { PilotPanel } from './Pilot';
+import { VocalTune } from './VocalTune';
 
 export function PanelBody({ panel, localOnly = false }: { panel: BottomPanel; localOnly?: boolean }) {
   switch (panel) {
@@ -29,6 +30,8 @@ export function PanelBody({ panel, localOnly = false }: { panel: BottomPanel; lo
       return <Effects />;
     case 'analysis':
       return <AnalysisPanel />;
+    case 'tune':
+      return <VocalTune />;
     case 'problems':
       return <ProblemsPanel />;
     case 'lyrics':

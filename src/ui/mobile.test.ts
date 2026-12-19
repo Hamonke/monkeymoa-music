@@ -33,9 +33,9 @@ describe('mobile studio layout', () => {
     for (const retired of ['proposals', 'cassettes', 'clips', 'rehearsal']) {
       expect(isMorePanel(retired as never)).toBe(false);
     }
-    // The remaining panels stay reachable: three tabs plus the twelve in More.
+    // The remaining panels stay reachable: three tabs plus the thirteen in More.
     expect([...MOBILE_MORE_PANELS, 'editor', 'mixer', 'fx'].sort()).toEqual(
-      ['analysis', 'comments', 'devices', 'editor', 'ensemble', 'flubs', 'fx', 'lyrics', 'mixer', 'pilot', 'problems', 'projects', 'release', 'smart', 'versions'].sort(),
+      ['analysis', 'comments', 'devices', 'editor', 'ensemble', 'flubs', 'fx', 'lyrics', 'mixer', 'pilot', 'problems', 'projects', 'release', 'smart', 'tune', 'versions'].sort(),
     );
   });
 });

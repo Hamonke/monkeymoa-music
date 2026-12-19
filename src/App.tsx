@@ -279,6 +279,9 @@ export function App() {
                 <button className={s.bottom === 'analysis' ? 'on' : ''} onClick={() => s.set({ bottom: 'analysis' })}>
                   <I.Wave width={14} height={14} /> {t('an.tab')}
                 </button>
+                <button className={s.bottom === 'tune' ? 'on' : ''} onClick={() => s.set({ bottom: 'tune' })} title="Vocal Tune — manual autotune, note by note">
+                  <I.Mic width={14} height={14} /> Vocal Tune
+                </button>
                 <button className={s.bottom === 'problems' ? 'on' : ''} onClick={() => s.set({ bottom: 'problems' })}>
                   <I.Sparkles width={14} height={14} /> {t('lint.tab')}
                 </button>

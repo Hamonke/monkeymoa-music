@@ -88,6 +88,14 @@ export function Welcome() {
           <button className="btn" disabled={!!busy} onClick={go('enter', async () => undefined)}>
             {t('splash.enter')}
           </button>
+          <button
+            className="btn welcome-afterhours"
+            disabled={!!busy}
+            title={t('tpl.afterhours.sub')}
+            onClick={go('afterhours', () => openTemplate('afterhours'))}
+          >
+            {t('wel.afterhours')}
+          </button>
           <span className="splash-sub">
             {hadSave ? t('wel.resume') : t('wel.demo')} <strong>{name}</strong>
           </span>

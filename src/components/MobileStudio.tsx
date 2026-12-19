@@ -27,9 +27,10 @@ const TAB_LABEL: Record<MobileTab, MessageKey> = {
   more: 'mob.tab.more',
 };
 
-const MORE_LABEL: Record<MobileMorePanel, MessageKey> = {
+const MORE_LABEL: Record<MobileMorePanel, MessageKey | 'Vocal Tune'> = {
   smart: 'mob.smart',
   analysis: 'an.tab',
+  tune: 'Vocal Tune',
   problems: 'lint.tab',
   lyrics: 'ly.tab',
   comments: 'cm.tab',
@@ -147,7 +148,11 @@ export function MobileStudio() {
   };
 
   const morePanels = MOBILE_MORE_PANELS.filter((p) => !localOnly || (p !== 'ensemble' && p !== 'release'));
-  const panelTitle = s.bottom && isMorePanel(s.bottom) ? t(MORE_LABEL[s.bottom]) : t('mob.moreTitle');
+  const moreLabel = (p: MobileMorePanel) => {
+    const label = MORE_LABEL[p];
+    return label === 'Vocal Tune' ? label : t(label);
+  };
+  const panelTitle = s.bottom && isMorePanel(s.bottom) ? moreLabel(s.bottom) : t('mob.moreTitle');
 
   return (
     <div className="mobile-studio" data-layout="mobile">
@@ -281,7 +286,7 @@ export function MobileStudio() {
                     setMoreOpen(false);
                   }}
                 >
-                  {t(MORE_LABEL[p])}
+                  {moreLabel(p)}
                 </button>
               ))}
             </div>

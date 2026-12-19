@@ -32,3 +32,25 @@ contributors. Fluid is released under the MIT License:
 The full attribution and MIT licence text is in [`public/fluidr3-license.txt`](public/fluidr3-license.txt)
 and is served with the app at `./fluidr3-license.txt`. The presets are rebuilt from the source
 SoundFont with `scripts/build-fluidr3.ts`; the generated manifest is `src/audio/factorySamples.generated.ts`.
+
+## Bundled sampled instruments — Meta Open Sound (CC0 1.0)
+
+The recorded factory presets in `public/instruments/meta/` (3 built-in presets, 182 OGG Vorbis files,
+16.80 MB) are curated excerpts from **Meta Open Sound** by Meta Platforms, Inc.:
+
+| Preset | Collection | Sampled pitches | Layers | Files | Size |
+|---|---|---|---:|---:|---:|
+| Meta Piano | Meta Piano | 45 (A0–C8, every 2 semitones) | 2 (mp, mf) | 90 | 11.70 MB |
+| Meta Nylon Guitar | Meta Nylon Guitar | 23 (E2–B5, every 2 semitones) | 2 (fingerstyle, light pick) | 46 | 2.00 MB |
+| Meta Steel Guitar | Meta Steel Guitar | 23 (E2–C6, every 2 semitones) | 2 (soft, medium) | 46 | 3.10 MB |
+
+Source: <https://github.com/facebookincubator/Meta-open-sound>, pinned at commit
+`514c926efecdb3c7812bf00eedf8e5c8d61dd681`. Each instrument collection is dedicated to the
+public domain under **CC0 1.0 Universal** (its `LICENSE` in the source repository; the instrument
+manifests carry `"license": "CC0-1.0"`). CC0 requires no attribution — credit is given here as a
+courtesy. The full licence text is in [`public/licenses/meta-open-sound-cc0.txt`](public/licenses/meta-open-sound-cc0.txt)
+(served at `./licenses/meta-open-sound-cc0.txt`). The files are unmodified official mono OGG
+previews, cut down to a curated subset (every second semitone plus the top note, two velocity
+layers, first-position string choice from the official SFZ for the guitars). Every downloaded file
+is verified against the repository's SHA256SUMS. `scripts/build-meta-samples.ts` rebuilds the
+subset and the generated manifest `src/audio/metaSamples.generated.ts`.
