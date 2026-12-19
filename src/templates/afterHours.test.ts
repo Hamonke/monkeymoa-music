@@ -37,7 +37,7 @@ describe('After Hours template', () => {
     expect(t('wel.afterhours')).toContain('After Hours');
   });
 
-  it('has the five-track sample recipe and a 44-bar arrangement that adds up', () => {
+  it('has the five-track sample recipe and a 72-bar arrangement that adds up', () => {
     expect(afterHours.tracks.map((t) => [t.name, t.instrument, t.kind ?? 'instrument'])).toEqual([
       ['Velvet Keys', 'velvet-keys', 'instrument'],
       ['Aurora Pad', 'aurora-pad', 'instrument'],
@@ -59,10 +59,14 @@ describe('After Hours template', () => {
       ['Intro', 'intro', 1, 4],
       ['Hook', 'chorus', 5, 8],
       ['Verse', 'verse', 13, 8],
-      ['Verse 2 — Rap space', 'verse', 21, 8],
-      ['Bridge', 'bridge', 29, 4],
-      ['Final Hook', 'chorus', 33, 8],
-      ['Outro', 'outro', 41, 4],
+      ['Pre-Hook', 'prechorus', 21, 4],
+      ['Hook 2', 'chorus', 25, 8],
+      ['Interlude', 'breakdown', 33, 4],
+      ['Verse 2 — Rap space', 'verse', 37, 8],
+      ['Pre-Hook 2', 'prechorus', 45, 4],
+      ['Bridge', 'bridge', 49, 8],
+      ['Final Hook', 'chorus', 57, 8],
+      ['Outro', 'outro', 65, 8],
     ]);
     let at = 1;
     for (const s of sections) {
@@ -90,7 +94,10 @@ describe('After Hours template', () => {
     }
     // The pad sits out the rap space entirely.
     const padParts = afterHours.tracks[1].parts.filter((p): p is Extract<PartSpec, { type: 'chords' }> => p.type === 'chords');
-    expect(padParts.some((p) => p.start_bar < 29 && p.start_bar + p.chords.length / 4 > 21 && p.start_bar <= 28)).toBe(false);
+    for (const part of padParts) {
+      const endBar = part.start_bar + part.chords.length / 4 - 1;
+      expect(endBar < 37 || part.start_bar > 44, `${part.name} stays out of the rap space`).toBe(true);
+    }
     expect(padParts.some((p) => p.start_bar === 1)).toBe(true);
   });
 
@@ -106,13 +113,13 @@ describe('After Hours template', () => {
     expect(first[0]).toMatchObject({ start: 0, duration: 3.35 });
     expect(first[1]).toMatchObject({ start: 3.5, duration: 0.45 });
     // Rap space is sparser: one sustained root per bar, no pickups.
-    const rap = bass.parts.find((p): p is Extract<PartSpec, { type: 'notes' }> => p.type === 'notes' && p.start_bar === 21)!;
+    const rap = bass.parts.find((p): p is Extract<PartSpec, { type: 'notes' }> => p.type === 'notes' && p.start_bar === 37)!;
     expect(rap.notes).toHaveLength(8);
     expect(rap.notes.every((n) => n.duration! >= 3.5)).toBe(true);
   });
 
   it('has a two-bar half-time Studio Kit groove and other patterns that fill their bars exactly', () => {
-    expect(afterHours.tracks[3].parts.length).toBe(5);
+    expect(afterHours.tracks[3].parts.length).toBe(8);
     for (const part of afterHours.tracks[3].parts) {
       if (!isDrums(part)) continue;
       expect(part.bars * 16, part.name).toBeGreaterThan(0);
@@ -162,12 +169,12 @@ describe('After Hours template', () => {
       }
       expect(new Set(part.notes.map((n) => n.pitch)).size).toBeGreaterThanOrEqual(3);
     }
-    expect(total).toBeLessThan(40); // sparse: far fewer notes than a lead line
+    expect(total).toBeLessThan(60); // sparse: far fewer notes than a lead line
     // No pluck at all in the rap space — that 8 bars is left empty on purpose.
-    expect(pluck.parts.some((p) => p.start_bar >= 21 && p.start_bar <= 28)).toBe(false);
+    expect(pluck.parts.some((p) => p.start_bar >= 37 && p.start_bar <= 44)).toBe(false);
   });
 
-  it('applies through applyPlan as one undoable step: 5 tracks, 31 regions, 44 bars, no lyrics', async () => {
+  it('applies through applyPlan as one undoable step: 5 tracks, 51 regions, 72 bars, no lyrics', async () => {
     await applyPlan(afterHours);
     const state = useStore.getState();
     const p = state.project;
@@ -176,16 +183,16 @@ describe('After Hours template', () => {
     expect(p.key).toBe('Dm');
     expect(p.tracks.map((t) => t.instrument)).toEqual(['velvet-keys', 'aurora-pad', 'finger-bass', 'kit-studio', 'pluck']);
     expect(p.tracks.map((t) => t.kind)).toEqual(['instrument', 'instrument', 'instrument', 'drums', 'instrument']);
-    expect(p.regions).toHaveLength(31);
+    expect(p.regions).toHaveLength(51);
     expect(p.regions.every((r) => r.notes.length > 0)).toBe(true);
-    expect(Math.max(...p.regions.map((r) => (r.start + r.length) / 4))).toBe(44);
+    expect(Math.max(...p.regions.map((r) => (r.start + r.length) / 4))).toBe(72);
     expect(Math.min(...p.regions.map((r) => r.start / 4))).toBe(0);
-    expect(p.sections?.map((s) => s.name)).toEqual(['Intro', 'Hook', 'Verse', 'Verse 2 — Rap space', 'Bridge', 'Final Hook', 'Outro']);
+    expect(p.sections?.map((s) => s.name)).toEqual(['Intro', 'Hook', 'Verse', 'Pre-Hook', 'Hook 2', 'Interlude', 'Verse 2 — Rap space', 'Pre-Hook 2', 'Bridge', 'Final Hook', 'Outro']);
     expect(p.lyrics?.lines ?? []).toHaveLength(0);
     expect(p.annotations).toHaveLength(afterHours.notes!.length);
     expect(p.loop).toMatchObject({ enabled: true });
     expect((p.loop.start / 4), 'loop starts on bar 1').toBeCloseTo(0);
-    expect((p.loop.end / 4), 'loop covers all 44 bars').toBeCloseTo(44);
+    expect((p.loop.end / 4), 'loop covers all 72 bars').toBeCloseTo(72);
     expect(p.tracks[0].volume).toBeCloseTo(0.62);
     expect(p.tracks[1].reverb).toBeGreaterThan(p.tracks[0].reverb);
     expect(state.past).toHaveLength(1);
