@@ -76,16 +76,7 @@ export function About() {
             {BRAND_NAME} <b>{desktop?.version ?? APP_VERSION}</b> · {where}
           </p>
           <p className="ab-credit">
-            Built on OpenBand (MIT) —{' '}
-            <a href="https://github.com/iltempe/openband" target="_blank" rel="noreferrer">
-              https://github.com/iltempe/openband
-            </a>
-          </p>
-          <p className="ca-note">
-            {t('about.independent')}{' '}
-            <a href="./openband-license.txt" target="_blank" rel="noreferrer">
-              {t('about.license')}
-            </a>
+            Copyright © 2026 MonkeyMoa. All rights reserved in MonkeyMoa's original additions.
           </p>
           {bridge.serverVersion && bridge.serverVersion !== (desktop?.version ?? APP_VERSION) && <p className="ca-note">{t('about.server', { v: bridge.serverVersion })}</p>}
           {desktop?.update ? (

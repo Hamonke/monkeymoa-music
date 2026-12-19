@@ -2,6 +2,9 @@
 
 MonkeyMoa Studio is a modified distribution of OpenBand.
 
+Copyright © 2026 MonkeyMoa. All rights reserved in MonkeyMoa's original additions; see `COPYRIGHT.md`.
+The upstream OpenBand code remains under the MIT License below.
+
 **Built on OpenBand (MIT) — https://github.com/iltempe/openband**
 
 OpenBand is Copyright (c) 2026 OpenBand contributors and is licensed under the MIT License.
