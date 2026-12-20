@@ -1,6 +1,7 @@
 // After Hours: the built-in 84 BPM D minor R&B arrangement. Shape, harmony, voicing, drum patterns,
 // arrangement contrast and a real applyPlan run.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { findDrum, parseChord, parsePitch } from '../music';
 import type { PartSpec } from '../generate/plan';
 import { useStore } from '../store';
@@ -107,16 +108,21 @@ describe('After Hours template', () => {
     expect(afterHours).toMatchObject({ id: 'afterhours', name: 'After Hours', bpm: 84, key: 'Dm' });
   });
 
-  it('has English and Italian labels for the gallery card and the Welcome shortcut, now with eight tracks', () => {
+  it('lives in Example songs and has no separate Welcome-screen button', () => {
+    const welcome = readFileSync(new URL('../components/Welcome.tsx', import.meta.url), 'utf8');
+    expect(welcome).not.toContain('welcome-afterhours');
+    expect(welcome).not.toContain("openTemplate('afterhours')");
+    expect(welcome).toContain('TemplateGallery');
+  });
+
+  it('has English and Italian labels for the Example songs gallery card, now with eight tracks', () => {
     expect(t('tpl.afterhours')).toBe('After Hours');
     expect(t('tpl.afterhours.sub')).toContain('R&B');
     expect(t('tpl.afterhours.sub')).toContain('eight tracks');
-    expect(t('wel.afterhours')).toContain('After Hours');
     useLang.setState({ lang: 'it' });
     expect(t('tpl.afterhours')).toBe('After Hours');
     expect(t('tpl.afterhours.sub')).toContain('R&B');
     expect(t('tpl.afterhours.sub')).toContain('otto tracce');
-    expect(t('wel.afterhours')).toContain('After Hours');
   });
 
   it('has the eight-track late-night palette and a 72-bar arrangement that adds up', () => {
